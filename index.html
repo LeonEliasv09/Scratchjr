@@ -1,2347 +1,1791 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PequeCode Jr — Programación para 3.º de Primaria</title>
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
-      user-select: none;
-    }
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PequeCode Jr - Programación para 3.º de Primaria</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+  body { background: #f0f4f8; color: #1e293b; height: 100vh; display: flex; flex-direction: column; overflow: hidden; user-select: none; }
+  
+  /* BARRA SUPERIOR */
+  .topbar {
+    background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
+    color: white;
+    padding: 8px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.15);
+    z-index: 20;
+  }
+  .brand { display: flex; align-items: center; gap: 8px; font-weight: 900; font-size: 1.15rem; }
+  .brand span.badge { background: #facc15; color: #1e1b4b; font-size: 0.72rem; padding: 2px 7px; border-radius: 99px; font-weight: 800; }
+  .controls-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  
+  button.btn {
+    border: none;
+    border-radius: 12px;
+    padding: 7px 12px;
+    font-weight: 800;
+    font-size: 0.85rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: transform 0.1s, filter 0.15s;
+  }
+  button.btn:active { transform: scale(0.95); }
+  button.btn:hover { filter: brightness(1.06); }
+  
+  .btn-flag { background: #22c55e; color: white; border-bottom: 4px solid #15803d; font-size: 0.92rem; }
+  .btn-stop { background: #ef4444; color: white; border-bottom: 4px solid #b91c1c; }
+  .btn-reset { background: #f8fafc; color: #334155; border-bottom: 4px solid #cbd5e1; }
+  .btn-mission { background: #f59e0b; color: white; border-bottom: 4px solid #b45309; }
+  .btn-progress { background: #eab308; color: #1e1b4b; border-bottom: 4px solid #a16207; }
+  .btn-student { background: #6366f1; color: white; border-bottom: 4px solid #4338ca; }
+  .btn-save { background: rgba(255,255,255,0.2); color: white; border: 1px solid rgba(255,255,255,0.35); font-size: 0.8rem; }
+  
+  .student-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255,255,255,0.22);
+    border: 1.5px solid rgba(255,255,255,0.45);
+    padding: 4px 10px;
+    border-radius: 99px;
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: #ffffff;
+  }
+  .btn-music { background: #ec4899; color: white; border-bottom: 4px solid #be185d; }
+  .btn-music.music-off { background: #64748b; border-bottom-color: #475569; }
+  .music-select { background: rgba(255,255,255,0.92); color: #831843; border: none; border-radius: 10px; padding: 4px 6px; font-size: 0.78rem; font-weight: 800; cursor: pointer; }
 
-    body {
-      background: #eef2ff;
-      color: #1e293b;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      overflow-x: hidden;
-    }
+  /* BANNER DE MISIÓN ACTIVA */
+  .mission-banner {
+    background: #fef3c7;
+    border-bottom: 2px solid #f59e0b;
+    padding: 7px 16px;
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 0.9rem;
+  }
+  .mission-banner.active { display: flex; }
+  .mission-text strong { color: #b45309; }
+  .mission-hint-chip {
+    display: inline-block;
+    background: #fde68a;
+    color: #78350f;
+    padding: 2px 8px;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    margin-left: 6px;
+  }
 
-    .hidden {
-      display: none !important;
-    }
+  /* ÁREA SUPERIOR: ESCENARIO + PANEL DERECHO */
+  .main-top {
+    display: flex;
+    flex: 1;
+    min-height: 240px;
+    padding: 10px;
+    gap: 10px;
+    overflow: hidden;
+  }
 
-    /* BARRA SUPERIOR */
-    .topbar {
-      background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
-      color: #ffffff;
-      padding: 10px 16px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      box-shadow: 0 4px 14px rgba(79, 70, 229, 0.28);
-      z-index: 20;
-    }
+  .stage-wrapper {
+    flex: 1.4;
+    background: white;
+    border-radius: 18px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 8px;
+    position: relative;
+    overflow: hidden;
+  }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
+  #stage {
+    width: 100%;
+    height: 100%;
+    max-width: 640px;
+    max-height: 420px;
+    border-radius: 14px;
+    border: 3px solid #cbd5e1;
+    position: relative;
+    overflow: hidden;
+    background: #87ceeb;
+    transition: background 0.3s;
+  }
 
-    .brand-logo {
-      background: #fbbf24;
-      color: #451a03;
-      width: 40px;
-      height: 40px;
-      border-radius: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.4rem;
-      box-shadow: 0 3px 0 #b45309;
-    }
+  .grid-overlay {
+    position: absolute;
+    inset: 0;
+    background-size: 5% 6.6667%;
+    background-image:
+      linear-gradient(to right, rgba(15, 23, 42, 0.14) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(15, 23, 42, 0.14) 1px, transparent 1px);
+    pointer-events: none;
+    z-index: 3;
+  }
+  .grid-overlay.hidden { display: none; }
 
-    .brand-title {
-      font-size: 1.15rem;
-      font-weight: 900;
-      letter-spacing: -0.02em;
-    }
+  #penCanvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 4;
+  }
 
-    .brand-sub {
-      font-size: 0.74rem;
-      opacity: 0.9;
-      font-weight: 600;
-    }
+  #targetStar {
+    position: absolute;
+    width: 36px;
+    height: 36px;
+    transform: translate(-50%, -50%);
+    z-index: 5;
+    display: none;
+    pointer-events: none;
+    animation: pulseStar 1.2s infinite ease-in-out;
+  }
+  @keyframes pulseStar {
+    0%, 100% { transform: translate(-50%, -50%) scale(1); }
+    50% { transform: translate(-50%, -50%) scale(1.22); }
+  }
 
-    .header-actions {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 7px;
-    }
+  #sprite {
+    position: absolute;
+    width: 64px;
+    height: 64px;
+    transform: translate(-50%, -50%) rotate(0deg) scale(1);
+    transform-origin: center center;
+    transition: left 0.28s linear, top 0.28s linear, transform 0.22s ease, opacity 0.2s;
+    z-index: 8;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
 
-    .student-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: rgba(255, 255, 255, 0.2);
-      border: 1.5px solid rgba(255, 255, 255, 0.45);
-      padding: 5px 11px;
-      border-radius: 99px;
-      font-size: 0.8rem;
-      font-weight: 800;
-      color: #ffffff;
-    }
+  .speech-bubble {
+    position: absolute;
+    bottom: 108%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: white;
+    border: 3px solid #6366f1;
+    color: #1e1b4b;
+    padding: 6px 12px;
+    border-radius: 16px;
+    font-weight: 800;
+    font-size: 0.9rem;
+    white-space: nowrap;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+    display: none;
+    z-index: 15;
+  }
+  .speech-bubble.thought {
+    border-style: dashed;
+    border-color: #a855f7;
+    border-radius: 22px;
+  }
 
-    .btn-top {
-      border: none;
-      border-radius: 12px;
-      padding: 7px 12px;
-      font-size: 0.84rem;
-      font-weight: 800;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      transition: transform 0.1s ease, filter 0.15s ease;
-    }
+  .coords-pill {
+    position: absolute;
+    bottom: 8px;
+    left: 10px;
+    background: rgba(15, 23, 42, 0.72);
+    color: white;
+    padding: 3px 10px;
+    border-radius: 99px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    z-index: 12;
+  }
 
-    .btn-top:active {
-      transform: translateY(2px);
-    }
+  /* PANEL LATERAL DERECHO */
+  .side-panel {
+    flex: 1;
+    min-width: 250px;
+    max-width: 330px;
+    background: white;
+    border-radius: 18px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    overflow-y: auto;
+  }
+  .panel-section h4 {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #64748b;
+    margin-bottom: 6px;
+  }
+  .picker-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+  .pick-card {
+    border: 2px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 6px 4px;
+    text-align: center;
+    cursor: pointer;
+    background: #f8fafc;
+    font-size: 0.76rem;
+    font-weight: 700;
+    transition: all 0.15s;
+  }
+  .pick-card:hover { border-color: #93c5fd; }
+  .pick-card.selected { border-color: #2563eb; background: #eff6ff; color: #1d4ed8; box-shadow: 0 2px 6px rgba(37,99,235,0.18); }
+  .pick-card .emoji { font-size: 1.4rem; display: block; margin-bottom: 2px; }
 
-    .btn-missions {
-      background: #f59e0b;
-      color: #451a03;
-      border-bottom: 4px solid #b45309;
-    }
+  /* ZONA INFERIOR: PALETA + ÁREA DE BLOQUES */
+  .coding-dock {
+    background: white;
+    border-top: 3px solid #cbd5e1;
+    height: 245px;
+    display: flex;
+    flex-direction: column;
+    z-index: 15;
+  }
 
-    .btn-run {
-      background: #22c55e;
-      color: #ffffff;
-      border-bottom: 4px solid #15803d;
-    }
+  .category-tabs {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    background: #f1f5f9;
+    border-bottom: 1px solid #e2e8f0;
+    overflow-x: auto;
+  }
+  .cat-tab {
+    border: none;
+    border-radius: 99px;
+    padding: 6px 13px;
+    font-weight: 800;
+    font-size: 0.82rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    opacity: 0.78;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .cat-tab.active { opacity: 1; transform: scale(1.04); box-shadow: 0 2px 6px rgba(0,0,0,0.15); }
+  .cat-events { background: #facc15; color: #422006; }
+  .cat-motion { background: #3b82f6; color: white; }
+  .cat-looks  { background: #a855f7; color: white; }
+  .cat-sound  { background: #22c55e; color: white; }
+  .cat-control{ background: #f97316; color: white; }
+  .cat-pen    { background: #06b6d4; color: white; }
 
-    .btn-stop {
-      background: #ef4444;
-      color: #ffffff;
-      border-bottom: 4px solid #b91c1c;
-    }
+  .palette-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    background: #f8fafc;
+    border-bottom: 2px dashed #cbd5e1;
+    overflow-x: auto;
+    min-height: 62px;
+  }
 
-    .btn-reset {
-      background: #f8fafc;
-      color: #334155;
-      border-bottom: 4px solid #94a3b8;
-    }
+  .workspace-area {
+    flex: 1;
+    padding: 10px 14px;
+    background: #ffffff;
+    overflow-x: auto;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .workspace-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.78rem;
+    color: #64748b;
+    font-weight: 700;
+  }
+  .script-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px;
+    min-height: 64px;
+    padding: 6px;
+    border-radius: 14px;
+    background: #f8fafc;
+    border: 2px dashed #cbd5e1;
+  }
 
-    .btn-progress {
-      background: #0ea5e9;
-      color: #ffffff;
-      border-bottom: 4px solid #0369a1;
-    }
+  /* ESTILO DE BLOQUES TIPO SCRATCHJR */
+  .block {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 68px;
+    height: 54px;
+    padding: 4px 10px;
+    border-radius: 12px;
+    color: white;
+    font-weight: 800;
+    font-size: 0.75rem;
+    cursor: pointer;
+    position: relative;
+    box-shadow: 0 3px 0 rgba(0,0,0,0.22);
+    transition: transform 0.1s;
+    text-align: center;
+    flex-shrink: 0;
+  }
+  .block:hover { transform: translateY(-2px); }
+  .block.running { outline: 4px solid #fde047; transform: scale(1.08); z-index: 5; }
+  .block .b-icon { font-size: 1.15rem; line-height: 1.1; }
+  .block .b-label { font-size: 0.72rem; line-height: 1.1; }
+  .block .b-val {
+    background: rgba(255,255,255,0.92);
+    color: #0f172a;
+    border-radius: 6px;
+    padding: 0 5px;
+    font-size: 0.72rem;
+    margin-top: 2px;
+    font-weight: 900;
+  }
+  .block .del-btn {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #ef4444;
+    color: white;
+    font-size: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid white;
+    cursor: pointer;
+  }
 
-    .btn-student {
-      background: #6366f1;
-      color: #ffffff;
-      border-bottom: 4px solid #3730a3;
-    }
+  .b-events  { background: #eab308; color: #422006; border-radius: 20px 10px 10px 20px; }
+  .b-motion  { background: #3b82f6; }
+  .b-looks   { background: #a855f7; }
+  .b-sound   { background: #22c55e; }
+  .b-control { background: #f97316; }
+  .b-pen     { background: #06b6d4; }
 
-    .btn-music {
-      background: #ec4899;
-      color: #ffffff;
-      border-bottom: 4px solid #be185d;
-    }
+  /* MODALES (OCULTOS POR DEFECTO) */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-card {
+    background: white;
+    border-radius: 22px;
+    max-width: 540px;
+    width: 100%;
+    max-height: 88vh;
+    overflow-y: auto;
+    padding: 20px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.28);
+  }
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .modal-header h3 { font-size: 1.2rem; color: #1e293b; }
+  .close-modal {
+    background: #f1f5f9;
+    border: none;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    font-weight: 900;
+    cursor: pointer;
+  }
 
-    .btn-music.music-off {
-      background: #64748b;
-      border-bottom-color: #334155;
-    }
+  .mission-item {
+    border: 2px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 12px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .mission-item:hover { border-color: #f59e0b; background: #fffbeb; }
+  .mission-item.completed { border-color: #22c55e; background: #f0fdf4; }
 
-    .music-select {
-      background: #ffffff;
-      color: #831843;
-      border: none;
-      border-radius: 9px;
-      padding: 5px 6px;
-      font-size: 0.78rem;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .btn-save {
-      background: rgba(255, 255, 255, 0.22);
-      color: #ffffff;
-      border: 1.5px solid rgba(255, 255, 255, 0.4);
-      font-size: 0.78rem;
-    }
-
-    /* BANNER DE MISIÓN ACTIVA */
-    .mission-banner {
-      background: linear-gradient(90deg, #fef3c7 0%, #fde68a 100%);
-      border-bottom: 2px solid #f59e0b;
-      padding: 8px 16px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    /* CONTENEDOR PRINCIPAL SUPERIOR */
-    .main-upper {
-      display: grid;
-      grid-template-columns: 1.35fr 1fr;
-      gap: 14px;
-      padding: 14px 16px 8px 16px;
-      flex: 1;
-    }
-
-    @media (max-width: 920px) {
-      .main-upper {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .card {
-      background: #ffffff;
-      border-radius: 20px;
-      padding: 12px;
-      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
-      border: 2px solid #e2e8f0;
-      display: flex;
-      flex-direction: column;
-    }
-
-    /* ESCENARIO */
-    .stage-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 8px;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .stage-title {
-      font-weight: 900;
-      font-size: 0.95rem;
-      color: #334155;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .stage-tools {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .mini-btn {
-      background: #f1f5f9;
-      border: 1.5px solid #cbd5e1;
-      color: #334155;
-      border-radius: 10px;
-      padding: 4px 9px;
-      font-size: 0.76rem;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .stage-wrapper {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 4 / 3;
-      max-height: 360px;
-      border-radius: 16px;
-      overflow: hidden;
-      border: 3px solid #cbd5e1;
-      background: #bae6fd;
-      margin: 0 auto;
-    }
-
-    canvas {
-      display: block;
-      width: 100%;
-      height: 100%;
-      cursor: pointer;
-    }
-
-    .coords-pill {
-      position: absolute;
-      bottom: 8px;
-      left: 8px;
-      background: rgba(15, 23, 42, 0.72);
-      color: #ffffff;
-      font-size: 0.74rem;
-      font-weight: 800;
-      padding: 3px 9px;
-      border-radius: 99px;
-      pointer-events: none;
-    }
-
-    /* PANEL DERECHO: PERSONAJES Y FONDOS */
-    .selector-group {
-      margin-bottom: 12px;
-    }
-
-    .selector-label {
-      font-size: 0.84rem;
-      font-weight: 900;
-      color: #475569;
-      margin-bottom: 6px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .choice-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 7px;
-    }
-
-    .choice-card {
-      background: #f8fafc;
-      border: 2.5px solid #e2e8f0;
-      border-radius: 14px;
-      padding: 7px 4px;
-      text-align: center;
-      cursor: pointer;
-      transition: all 0.14s ease;
-    }
-
-    .choice-card:hover {
-      border-color: #93c5fd;
-      background: #eff6ff;
-    }
-
-    .choice-card.active {
-      border-color: #4f46e5;
-      background: #eef2ff;
-      box-shadow: 0 3px 0 #4f46e5;
-      transform: translateY(-1px);
-    }
-
-    .choice-emoji {
-      font-size: 1.55rem;
-      line-height: 1.2;
-    }
-
-    .choice-name {
-      font-size: 0.74rem;
-      font-weight: 800;
-      color: #334155;
-      margin-top: 2px;
-    }
-
-    /* ÁREA INFERIOR DE BLOQUES */
-    .coding-dock {
-      padding: 6px 16px 16px 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .palette-card {
-      background: #ffffff;
-      border-radius: 20px;
-      padding: 10px 12px;
-      border: 2px solid #e2e8f0;
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
-    }
-
-    .cat-tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 9px;
-    }
-
-    .cat-tab {
-      border: none;
-      border-radius: 12px;
-      padding: 6px 12px;
-      font-size: 0.82rem;
-      font-weight: 800;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      opacity: 0.78;
-      transition: all 0.12s;
-    }
-
-    .cat-tab.active {
-      opacity: 1;
-      transform: scale(1.04);
-      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15);
-    }
-
-    .palette-blocks {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      min-height: 54px;
-      align-items: center;
-    }
-
-    /* BLOQUES DE PROGRAMACIÓN */
-    .prog-block {
-      display: inline-flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      min-width: 78px;
-      padding: 7px 11px;
-      border-radius: 14px;
-      color: #ffffff;
-      font-weight: 800;
-      font-size: 0.78rem;
-      cursor: pointer;
-      position: relative;
-      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.22);
-      transition: transform 0.1s ease;
-    }
-
-    .prog-block:active {
-      transform: translateY(2px);
-    }
-
-    .prog-block.running-now {
-      outline: 4px solid #fde047;
-      transform: scale(1.08);
-      z-index: 5;
-    }
-
-    .block-icon {
-      font-size: 1.25rem;
-      margin-bottom: 2px;
-    }
-
-    .block-param {
-      margin-top: 3px;
-      background: rgba(255, 255, 255, 0.92);
-      color: #0f172a;
-      padding: 1px 8px;
-      border-radius: 99px;
-      font-size: 0.74rem;
-      font-weight: 900;
-    }
-
-    .block-del {
-      position: absolute;
-      top: -6px;
-      right: -6px;
-      width: 20px;
-      height: 20px;
-      border-radius: 50%;
-      background: #ef4444;
-      color: #ffffff;
-      border: 2px solid #ffffff;
-      font-size: 0.68rem;
-      font-weight: 900;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-    }
-
-    /* COLORES POR CATEGORÍA */
-    .cat-events { background: #eab308; color: #422006; }
-    .cat-motion { background: #2563eb; }
-    .cat-looks  { background: #9333ea; }
-    .cat-sound  { background: #16a34a; }
-    .cat-control{ background: #ea580c; }
-    .cat-pen    { background: #0891b2; }
-
-    /* ÁREA DE TRABAJO HORIZONTAL */
-    .workspace-card {
-      background: #f8fafc;
-      border-radius: 20px;
-      padding: 10px 12px;
-      border: 2.5px dashed #cbd5e1;
-    }
-
-    .workspace-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 8px;
-    }
-
-    .workspace-track {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      overflow-x: auto;
-      padding: 8px 4px 10px 4px;
-      min-height: 76px;
-    }
-
-    .connector-arrow {
-      color: #94a3b8;
-      font-weight: 900;
-      font-size: 1rem;
-      flex-shrink: 0;
-    }
-
-    /* MODALES */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.58);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 100;
-    }
-
-    .modal-card {
-      background: #ffffff;
-      border-radius: 24px;
-      padding: 20px;
-      width: 100%;
-      max-width: 500px;
-      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.28);
-      border: 3px solid #e2e8f0;
-      max-height: 90vh;
-      overflow-y: auto;
-    }
-
-    .code-badge-big {
-      font-family: 'Courier New', monospace;
-      letter-spacing: 0.24em;
-      font-size: 2.35rem;
-      font-weight: 900;
-      color: #1e1b4b;
-      background: linear-gradient(135deg, #fef08a 0%, #fde047 100%);
-      border: 3px dashed #eab308;
-      border-radius: 18px;
-      padding: 12px 18px;
-      text-align: center;
-      user-select: all;
-      margin: 10px 0;
-    }
-
-    .group-btn {
-      flex: 1;
-      padding: 10px;
-      border-radius: 14px;
-      font-weight: 900;
-      font-size: 1rem;
-      border: 2.5px solid #cbd5e1;
-      background: #f8fafc;
-      color: #334155;
-      cursor: pointer;
-    }
-
-    .group-btn.active {
-      border-color: #4f46e5;
-      background: #eef2ff;
-      color: #3730a3;
-    }
-
-    /* NOTIFICACIÓN FLOTANTE */
-    .toast {
-      position: fixed;
-      bottom: 20px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #1e293b;
-      color: #ffffff;
-      padding: 10px 18px;
-      border-radius: 99px;
-      font-size: 0.86rem;
-      font-weight: 800;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
-      z-index: 200;
-      transition: opacity 0.2s ease;
-    }
-  </style>
+  .code-badge-big {
+    font-family: 'Courier New', monospace;
+    letter-spacing: 0.22em;
+    font-size: 2.2rem;
+    font-weight: 900;
+    color: #1e1b4b;
+    background: linear-gradient(135deg, #fef08a 0%, #fde047 100%);
+    border: 3px dashed #eab308;
+    border-radius: 18px;
+    padding: 12px 20px;
+    text-align: center;
+    user-select: all;
+    margin: 10px 0;
+  }
+  .group-btn {
+    flex: 1;
+    padding: 10px;
+    border-radius: 14px;
+    font-weight: 800;
+    font-size: 1rem;
+    border: 2.5px solid #cbd5e1;
+    background: #f8fafc;
+    color: #334155;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .group-btn.active {
+    border-color: #4f46e5;
+    background: #eef2ff;
+    color: #3730a3;
+    transform: scale(1.03);
+  }
+  .input-field {
+    width: 100%;
+    padding: 10px 14px;
+    border: 2px solid #cbd5e1;
+    border-radius: 12px;
+    font-size: 1rem;
+    font-weight: 700;
+    margin-top: 6px;
+  }
+  .student-card-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 12px;
+    border: 2px solid #e2e8f0;
+    border-radius: 12px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    background: #f8fafc;
+  }
+  .student-card-item:hover { border-color: #6366f1; background: #eef2ff; }
+  .toast {
+    position: fixed;
+    bottom: 260px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #0f172a;
+    color: white;
+    padding: 10px 18px;
+    border-radius: 99px;
+    font-weight: 800;
+    font-size: 0.9rem;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+    z-index: 200;
+    display: none;
+  }
+</style>
 </head>
 <body>
 
-  <!-- BARRA SUPERIOR -->
-  <header class="topbar">
-    <div class="brand">
-      <div class="brand-logo">🐱</div>
-      <div>
-        <div class="brand-title">PequeCode Jr</div>
-        <div class="brand-sub">Laboratorio de Programación • 3.º de Primaria</div>
-      </div>
-    </div>
-
-    <div class="header-actions">
-      <div id="active-student-pill" class="student-pill" title="Alumno actual en sesión">
-        <span>👤</span>
-        <span id="student-pill-text">Invitado (Sin código)</span>
-      </div>
-
-      <button class="btn-top btn-missions" onclick="openMissionsModal()">
-        <span>🏆</span> Misiones
-        <span id="missions-badge" style="background:#78350f;color:#fef08a;padding:1px 7px;border-radius:99px;font-size:0.76rem;">0/6</span>
-      </button>
-
-      <button class="btn-top btn-run" onclick="runProgram('flag')">
-        <span>🚩</span> Bandera Verde
-      </button>
-
-      <button class="btn-top btn-stop" onclick="stopExecution()">
-        <span>🛑</span> Alto
-      </button>
-
-      <button class="btn-top btn-reset" onclick="resetStageAndPen()">
-        <span>🔄</span> Reiniciar
-      </button>
-
-      <button class="btn-top btn-progress" onclick="handleSaveButtonClick()" title="Guardar avance y generar código de 5 letras">
-        <span>⭐</span> Guardar
-      </button>
-
-      <button class="btn-top btn-student" onclick="openLoadStudentModal()" title="Ingresar código de 5 letras o ver alumnos del salón">
-        <span>🔑</span> Cargar / Alumno
-      </button>
-
-      <div style="display:inline-flex;align-items:center;gap:4px;background:rgba(0,0,0,0.2);padding:3px 6px;border-radius:14px;">
-        <button id="btn-music-toggle" class="btn-top btn-music music-off" onclick="toggleBgMusic()">
-          <span>🎵</span>
-          <span id="music-status-text">Música: OFF</span>
-        </button>
-        <select id="music-style-select" class="music-select" onchange="changeMusicStyle(this.value)" title="Melodía de fondo">
-          <option value="alegre">Alegre</option>
-          <option value="aventura">Aventura</option>
-          <option value="calma">Calma</option>
-        </select>
-      </div>
-
-      <button class="btn-top btn-save" onclick="downloadOfflineHTML()" title="Descargar juego completo intacto para usar sin internet">
-        <span>💾</span> App .html
-      </button>
-    </div>
-  </header>
-
-  <!-- BANNER DE MISIÓN ACTIVA -->
-  <div id="mission-banner" class="mission-banner hidden">
-    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-      <span style="background:#f59e0b;color:#451a03;font-weight:900;padding:3px 10px;border-radius:99px;font-size:0.78rem;" id="banner-status">🎯 Misión Activa</span>
-      <strong id="banner-title" style="color:#78350f;font-size:0.95rem;">Misión 1</strong>
-      <span id="banner-desc" style="color:#92400e;font-size:0.84rem;font-weight:600;">Descripción de la misión</span>
-    </div>
-    <button onclick="exitMission()" style="background:#ffffff;border:1.5px solid #f59e0b;color:#78350f;font-weight:800;padding:4px 10px;border-radius:10px;cursor:pointer;font-size:0.78rem;">
-      Salir de misión ✕
-    </button>
+<!-- BARRA SUPERIOR -->
+<div class="topbar">
+  <div class="brand">
+    <span>🧩 PequeCode Jr</span>
+    <span class="badge">3.º Primaria</span>
+    <span class="student-pill" id="studentPill">👤 Invitado (Sin código)</span>
   </div>
+  <div class="controls-group">
+    <button class="btn btn-mission" onclick="openModal('missionsModal')">🏆 Misiones <span id="missionCounter">0/6</span></button>
+    <button class="btn btn-flag" onclick="runAllFlagScripts()">▶️ Bandera Verde</button>
+    <button class="btn btn-stop" onclick="stopAll()">🛑 Alto</button>
+    <button class="btn btn-reset" onclick="resetStage()">🔄 Reiniciar</button>
+    <button class="btn btn-progress" onclick="openSaveModal()">⭐ Guardar</button>
+    <button class="btn btn-student" onclick="openLoadModal()">🔑 Cargar / Alumno</button>
+    <button class="btn btn-music music-off" id="musicBtn" onclick="toggleMusic()">🎵 Música: OFF</button>
+    <select class="music-select" id="melodySelect" onchange="changeMelody(this.value)" title="Elegir melodía">
+      <option value="alegre">Alegre</option>
+      <option value="aventura">Aventura</option>
+      <option value="calma">Calma</option>
+    </select>
+    <button class="btn btn-save" onclick="downloadHtmlApp()" title="Descargar copia del juego">💾 App .html</button>
+  </div>
+</div>
 
-  <!-- ZONA SUPERIOR: ESCENARIO Y SELECTORES -->
-  <main class="main-upper">
-    <!-- ESCENARIO -->
-    <section class="card">
-      <div class="stage-header">
-        <div class="stage-title">
-          <span>🎬</span> Escenario Interactivo (20 × 15)
-        </div>
-        <div class="stage-tools">
-          <button class="mini-btn" onclick="toggleGrid()" id="grid-text">Cuadrícula: SÍ</button>
-          <button class="mini-btn" onclick="clearPenCanvas()">🧹 Borrar trazo</button>
-        </div>
+<!-- BANNER DE MISIÓN ACTIVA -->
+<div class="mission-banner" id="missionBanner">
+  <div class="mission-text" id="missionBannerText"></div>
+  <div style="display:flex; gap:6px; flex-shrink:0;">
+    <button class="btn btn-flag" style="padding:5px 10px; font-size:0.8rem;" onclick="checkMissionCompletion()">✅ Comprobar</button>
+    <button class="btn btn-reset" style="padding:5px 10px; font-size:0.8rem;" onclick="clearMission()">✖ Salir</button>
+  </div>
+</div>
+
+<!-- ZONA CENTRAL -->
+<div class="main-top">
+  <div class="stage-wrapper">
+    <div id="stage">
+      <div class="grid-overlay" id="gridOverlay"></div>
+      <canvas id="penCanvas" width="640" height="420"></canvas>
+      <div id="targetStar">⭐</div>
+      <div id="sprite" onclick="runTapScripts()">
+        <div class="speech-bubble" id="speechBubble">¡Hola!</div>
+        <div id="spriteArt" style="font-size: 46px; line-height: 1;">🐱</div>
       </div>
-
-      <div class="stage-wrapper">
-        <canvas id="stage-canvas"></canvas>
-        <div class="coords-pill" id="coords-display">Columna: 4 • Fila: 8</div>
-      </div>
-    </section>
-
-    <!-- PANEL DE PERSONAJES Y ESCENARIOS -->
-    <section class="card">
-      <div class="selector-group">
-        <div class="selector-label">
-          <span>🧸 Elige tu Personaje</span>
-          <span style="font-size:0.74rem;color:#64748b;">(Tócalo en el escenario para activar "Al tocar")</span>
-        </div>
-        <div class="choice-grid" id="sprite-grid"></div>
-      </div>
-
-      <div class="selector-group" style="margin-bottom:0;">
-        <div class="selector-label">
-          <span>🖼️ Elige el Fondo</span>
-        </div>
-        <div class="choice-grid" id="bg-grid"></div>
-      </div>
-    </section>
-  </main>
-
-  <!-- ZONA INFERIOR: PALETA Y ÁREA DE PROGRAMACIÓN -->
-  <section class="coding-dock">
-    <div class="palette-card">
-      <div class="cat-tabs" id="category-tabs"></div>
-      <div class="palette-blocks" id="palette-blocks"></div>
-    </div>
-
-    <div class="workspace-card">
-      <div class="workspace-header">
-        <div style="font-weight:900;font-size:0.9rem;color:#334155;">
-          🧩 Tu Programa (Lee de izquierda a derecha • Toca un bloque para cambiar su valor)
-        </div>
-        <button class="mini-btn" style="color:#b91c1c;border-color:#fecaca;background:#fef2f2;" onclick="clearWorkspace()">
-          🗑️ Limpiar bloques
-        </button>
-      </div>
-      <div class="workspace-track" id="workspace-area"></div>
-    </div>
-  </section>
-
-  <!-- MODAL DE MISIONES -->
-  <div id="missions-modal" class="modal-backdrop hidden">
-    <div class="modal-card">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-        <div>
-          <h3 style="font-size:1.2rem;color:#1e293b;">🏆 Misiones de 3.º de Primaria</h3>
-          <p id="missions-progress-summary" style="font-size:0.82rem;color:#64748b;">Selecciona un reto y resuélvelo con bloques</p>
-        </div>
-        <button onclick="closeMissionsModal()" style="background:#f1f5f9;border:none;width:34px;height:34px;border-radius:50%;font-weight:900;cursor:pointer;">✕</button>
-      </div>
-      <div id="missions-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+      <div class="coords-pill" id="coordsPill">Cuadro X: 10 | Y: 7 | Ángulo: 0°</div>
     </div>
   </div>
 
-  <!-- MODAL DE VICTORIA EN MISIÓN -->
-  <div id="win-modal" class="modal-backdrop hidden">
-    <div class="modal-card" style="text-align:center;max-width:420px;">
-      <div style="font-size:3.5rem;margin-bottom:6px;">🏅</div>
-      <h3 style="font-size:1.4rem;color:#15803d;margin-bottom:6px;">¡Misión Cumplida!</h3>
-      <p id="win-desc" style="font-size:0.92rem;color:#334155;margin-bottom:16px;"></p>
-      <div style="display:flex;gap:10px;">
-        <button onclick="closeWinModal()" style="flex:1;background:#e2e8f0;color:#334155;border:none;font-weight:800;padding:10px;border-radius:12px;cursor:pointer;">
-          Seguir aquí
-        </button>
-        <button onclick="goNextMission()" style="flex:1;background:#22c55e;color:#ffffff;border:none;font-weight:800;padding:10px;border-radius:12px;cursor:pointer;">
-          Siguiente misión ➡️
-        </button>
+  <div class="side-panel">
+    <div class="panel-section">
+      <h4>1. Elige tu Personaje</h4>
+      <div class="picker-grid" id="charPicker"></div>
+    </div>
+    <div class="panel-section">
+      <h4>2. Elige el Escenario</h4>
+      <div class="picker-grid" id="bgPicker"></div>
+    </div>
+    <div class="panel-section">
+      <h4>3. Herramientas del Escenario</h4>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <button class="btn btn-reset" style="flex:1; font-size:0.78rem;" onclick="toggleGrid()">📏 Cuadrícula</button>
+        <button class="btn btn-reset" style="flex:1; font-size:0.78rem;" onclick="clearPen()">🧹 Borrar Dibujo</button>
       </div>
     </div>
   </div>
+</div>
 
-  <!-- MODAL DE GUARDAR PROGRESO Y GENERAR CÓDIGO DE 5 LETRAS -->
-  <div id="save-code-modal" class="modal-backdrop hidden">
-    <div class="modal-card" style="max-width:440px;">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <div>
-          <h3 id="save-modal-title" style="font-size:1.2rem;color:#1e293b;">⭐ Guardar mi Progreso</h3>
-          <p id="save-modal-subtitle" style="font-size:0.82rem;color:#64748b;">Genera tu llave de 5 letras para continuar en la próxima clase</p>
-        </div>
-        <button onclick="closeSaveCodeModal()" style="background:#f1f5f9;border:none;width:34px;height:34px;border-radius:50%;font-weight:900;cursor:pointer;">✕</button>
+<!-- DOCK DE PROGRAMACIÓN -->
+<div class="coding-dock">
+  <div class="category-tabs">
+    <button class="cat-tab cat-events active" onclick="selectCategory('events', this)">🟡 Eventos</button>
+    <button class="cat-tab cat-motion" onclick="selectCategory('motion', this)">🔵 Movimiento</button>
+    <button class="cat-tab cat-looks" onclick="selectCategory('looks', this)">🟣 Apariencia</button>
+    <button class="cat-tab cat-sound" onclick="selectCategory('sound', this)">🟢 Sonido</button>
+    <button class="cat-tab cat-control" onclick="selectCategory('control', this)">🟠 Control</button>
+    <button class="cat-tab cat-pen" onclick="selectCategory('pen', this)">🩵 Lápiz</button>
+  </div>
+
+  <div class="palette-bar" id="paletteBar"></div>
+
+  <div class="workspace-area">
+    <div class="workspace-header">
+      <span>Tu programa (haz clic en un bloque de arriba para agregarlo, o tócalo abajo para cambiar su número/texto):</span>
+      <div style="display:flex; gap:6px;">
+        <button class="btn btn-reset" style="padding:3px 9px; font-size:0.74rem;" onclick="addNewRow()">➕ Nueva Fila</button>
+        <button class="btn btn-stop" style="padding:3px 9px; font-size:0.74rem;" onclick="clearAllScripts()">🗑️ Borrar Todo</button>
       </div>
+    </div>
+    <div id="scriptsContainer" style="display:flex; flex-direction:column; gap:8px;"></div>
+  </div>
+</div>
 
-      <!-- PASO 1: REGISTRO -->
-      <div id="save-step-register">
-        <div style="margin-bottom:12px;">
-          <label style="display:block;font-weight:800;font-size:0.86rem;color:#334155;margin-bottom:5px;">1. Escribe tu nombre y apellido:</label>
-          <input id="reg-student-name" type="text" maxlength="30" placeholder="Ej. Sofía Ramírez"
-            style="width:100%;padding:10px 14px;border:2.5px solid #cbd5e1;border-radius:14px;font-size:1rem;font-weight:700;outline:none;" />
-        </div>
+<!-- MODAL MISIONES -->
+<div class="modal-backdrop" id="missionsModal">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3>🏆 Misiones de 3.º de Primaria</h3>
+      <button class="close-modal" onclick="closeModal('missionsModal')">✕</button>
+    </div>
+    <p style="font-size:0.86rem; color:#475569; margin-bottom:12px;">Selecciona una misión. Cuando ejecutes tu código, presiona <b>Comprobar</b> para ganar tu medalla.</p>
+    <div id="missionsList"></div>
+  </div>
+</div>
 
-        <div style="margin-bottom:14px;">
-          <label style="display:block;font-weight:800;font-size:0.86rem;color:#334155;margin-bottom:6px;">2. Elige tu grupo:</label>
-          <div style="display:flex;gap:8px;">
-            <button type="button" class="group-btn active" data-group="3A" onclick="selectRegGroup('3A')">3A</button>
-            <button type="button" class="group-btn" data-group="3B" onclick="selectRegGroup('3B')">3B</button>
-            <button type="button" class="group-btn" data-group="3C" onclick="selectRegGroup('3C')">3C</button>
-          </div>
-        </div>
-
-        <div id="reg-error-msg" class="hidden" style="background:#fef2f2;color:#b91c1c;padding:8px 12px;border-radius:10px;font-size:0.82rem;font-weight:700;margin-bottom:10px;">
-          Por favor escribe tu nombre para generar tu código.
-        </div>
-
-        <button onclick="registerAndGenerateCode()" style="width:100%;background:#16a34a;color:#ffffff;border:none;font-weight:900;font-size:1rem;padding:12px;border-radius:14px;border-bottom:4px solid #15803d;cursor:pointer;">
-          🔑 Generar mi código y Guardar
-        </button>
+<!-- MODAL GUARDAR PROGRESO -->
+<div class="modal-backdrop" id="saveModal">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3>⭐ Guardar mi Progreso</h3>
+      <button class="close-modal" onclick="closeModal('saveModal')">✕</button>
+    </div>
+    <div id="saveNewForm">
+      <p style="font-size:0.88rem; color:#475569; margin-bottom:10px;">Escribe tu nombre y elige tu grupo para generar tu <b>código secreto de 5 letras</b>:</p>
+      <label style="font-weight:800; font-size:0.85rem;">1. Tu Nombre y Apellido:</label>
+      <input type="text" id="studentNameInput" class="input-field" placeholder="Ej. Sofía Ramírez" maxlength="30" />
+      <label style="font-weight:800; font-size:0.85rem; display:block; margin-top:12px;">2. Elige tu grupo:</label>
+      <div style="display:flex; gap:8px; margin-top:6px;">
+        <button type="button" class="group-btn active" onclick="selectGroup('3A', this)">3A</button>
+        <button type="button" class="group-btn" onclick="selectGroup('3B', this)">3B</button>
+        <button type="button" class="group-btn" onclick="selectGroup('3C', this)">3C</button>
       </div>
-
-      <!-- PASO 2: CONFIRMACIÓN Y CÓDIGO -->
-      <div id="save-step-confirmed" class="hidden" style="text-align:center;">
-        <div style="background:#f0fdf4;border:2px solid #86efac;border-radius:16px;padding:10px;margin-bottom:10px;">
-          <div style="font-size:0.88rem;font-weight:900;color:#166534;" id="saved-student-summary">Alumno • Grupo 3A</div>
-          <div style="font-size:0.8rem;color:#15803d;margin-top:2px;" id="saved-medals-summary">Medallas: 0/6</div>
-        </div>
-
-        <div style="font-size:0.85rem;font-weight:800;color:#475569;">Tu código de recuperación de 5 letras es:</div>
-        <div id="generated-code-display" class="code-badge-big">GATOX</div>
-
-        <div style="background:#fffbeb;border:2px solid #fcd34d;border-radius:12px;padding:9px 12px;font-size:0.82rem;color:#92400e;font-weight:700;margin-bottom:12px;">
-          📓 ¡Anota estas 5 letras en tu cuaderno de computación para recuperar tu juego la próxima clase!
-        </div>
-
-        <div style="display:flex;gap:8px;">
-          <button onclick="copyRecoveryCode()" style="flex:1;background:#0284c7;color:#ffffff;border:none;font-weight:800;padding:10px;border-radius:12px;cursor:pointer;">
-            📋 Copiar código
-          </button>
-          <button onclick="closeSaveCodeModal()" style="flex:1;background:#16a34a;color:#ffffff;border:none;font-weight:800;padding:10px;border-radius:12px;cursor:pointer;">
-            👍 ¡Listo!
-          </button>
-        </div>
+      <button class="btn btn-flag" style="width:100%; justify-content:center; margin-top:16px; padding:12px; font-size:1rem;" onclick="registerAndSaveStudent()">🔑 Generar mi código y Guardar</button>
+    </div>
+    <div id="saveSuccessBox" style="display:none; text-align:center;">
+      <p style="font-size:0.95rem; font-weight:800; color:#15803d;">¡Progreso guardado correctamente!</p>
+      <p style="font-size:0.85rem; color:#475569; margin-top:4px;" id="savedStudentSummary"></p>
+      <div class="code-badge-big" id="generatedCodeDisplay">ABCDE</div>
+      <p style="font-size:0.82rem; color:#b45309; font-weight:700;">📓 Anota estas 5 letras en tu cuaderno para cargar tu avance la próxima clase.</p>
+      <div style="display:flex; gap:8px; margin-top:14px;">
+        <button class="btn btn-student" style="flex:1; justify-content:center;" onclick="copyStudentCode()">📋 Copiar código</button>
+        <button class="btn btn-reset" style="flex:1; justify-content:center;" onclick="switchToNewStudentForm()">👤 Otro alumno</button>
       </div>
     </div>
   </div>
+</div>
 
-  <!-- MODAL DE CARGAR PROGRESO / LISTA DEL SALÓN -->
-  <div id="load-student-modal" class="modal-backdrop hidden">
-    <div class="modal-card" style="max-width:480px;">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-        <div>
-          <h3 style="font-size:1.18rem;color:#1e293b;">🔑 Recuperar Progreso o Cambiar Alumno</h3>
-          <p style="font-size:0.82rem;color:#64748b;">Escribe tu código de 5 letras o elige tu tarjeta</p>
-        </div>
-        <button onclick="closeLoadStudentModal()" style="background:#f1f5f9;border:none;width:34px;height:34px;border-radius:50%;font-weight:900;cursor:pointer;">✕</button>
-      </div>
-
-      <div style="background:#eef2ff;border:2px solid #c7d2fe;border-radius:16px;padding:12px;margin-bottom:12px;">
-        <label style="display:block;font-weight:800;font-size:0.85rem;color:#3730a3;margin-bottom:6px;">Escribe tu código de 5 letras:</label>
-        <div style="display:flex;gap:8px;">
-          <input id="recover-code-input" type="text" maxlength="5" placeholder="EJ. KMPTR"
-            oninput="this.value = this.value.toUpperCase().replace(/[^A-Z]/g, '')"
-            style="flex:1;text-align:center;font-family:'Courier New',monospace;font-size:1.35rem;font-weight:900;letter-spacing:0.2em;padding:8px;border:2.5px solid #818cf8;border-radius:12px;text-transform:uppercase;" />
-          <button onclick="recoverByCode()" style="background:#4f46e5;color:#ffffff;border:none;font-weight:800;padding:0 18px;border-radius:12px;border-bottom:4px solid #3730a3;cursor:pointer;">
-            Entrar
-          </button>
-        </div>
-        <div id="recover-error-msg" class="hidden" style="color:#b91c1c;font-size:0.8rem;font-weight:700;margin-top:6px;">
-          No encontramos ese código en esta computadora. Revisa las 5 letras.
-        </div>
-      </div>
-
-      <div style="margin-bottom:12px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:6px;">
-          <span style="font-weight:800;font-size:0.85rem;color:#334155;">📋 Alumnos guardados en esta PC:</span>
-          <div style="display:flex;gap:4px;">
-            <button onclick="setStudentFilter('ALL')" class="filter-grp-btn" data-f="ALL" style="border:none;padding:3px 8px;border-radius:8px;font-size:0.75rem;font-weight:800;background:#4f46e5;color:#ffffff;cursor:pointer;">Todos</button>
-            <button onclick="setStudentFilter('3A')" class="filter-grp-btn" data-f="3A" style="border:none;padding:3px 8px;border-radius:8px;font-size:0.75rem;font-weight:800;background:#e2e8f0;color:#334155;cursor:pointer;">3A</button>
-            <button onclick="setStudentFilter('3B')" class="filter-grp-btn" data-f="3B" style="border:none;padding:3px 8px;border-radius:8px;font-size:0.75rem;font-weight:800;background:#e2e8f0;color:#334155;cursor:pointer;">3B</button>
-            <button onclick="setStudentFilter('3C')" class="filter-grp-btn" data-f="3C" style="border:none;padding:3px 8px;border-radius:8px;font-size:0.75rem;font-weight:800;background:#e2e8f0;color:#334155;cursor:pointer;">3C</button>
-          </div>
-        </div>
-        <div id="saved-students-list" style="max-height:190px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;"></div>
-      </div>
-
-      <div style="border-top:2px solid #f1f5f9;padding-top:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
-        <span style="font-size:0.8rem;color:#64748b;">¿Eres otro alumno y vas a empezar?</span>
-        <button onclick="startNewGuestSession()" style="background:#f59e0b;color:#451a03;border:none;font-weight:800;padding:8px 14px;border-radius:12px;font-size:0.84rem;cursor:pointer;">
-          ✨ Nueva sesión en blanco
-        </button>
-      </div>
+<!-- MODAL CARGAR ALUMNO -->
+<div class="modal-backdrop" id="loadModal">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3>🔑 Cargar Progreso por Código</h3>
+      <button class="close-modal" onclick="closeModal('loadModal')">✕</button>
     </div>
-  </div>
-
-  <!-- MODAL DE EDICIÓN DE PARÁMETRO DE BLOQUE -->
-  <div id="edit-modal" class="modal-backdrop hidden">
-    <div class="modal-card" style="max-width:360px;text-align:center;">
-      <h3 id="edit-modal-title" style="font-size:1.15rem;color:#1e293b;margin-bottom:12px;">Cambiar valor</h3>
-      <div id="edit-modal-body" style="margin-bottom:14px;"></div>
-      <div style="display:flex;gap:8px;">
-        <button onclick="closeEditModal()" style="flex:1;background:#e2e8f0;color:#334155;border:none;font-weight:800;padding:10px;border-radius:12px;cursor:pointer;">Cancelar</button>
-        <button onclick="confirmEditModal()" style="flex:1;background:#2563eb;color:#ffffff;border:none;font-weight:800;padding:10px;border-radius:12px;cursor:pointer;">Aceptar ✓</button>
-      </div>
+    <label style="font-weight:800; font-size:0.85rem;">Escribe tu código de 5 letras:</label>
+    <div style="display:flex; gap:8px; margin-top:6px;">
+      <input type="text" id="loadCodeInput" class="input-field" style="margin-top:0; text-transform:uppercase; letter-spacing:0.2em; font-family:monospace; font-size:1.2rem;" placeholder="Ej. KMPTR" maxlength="5" />
+      <button class="btn btn-flag" onclick="loadByCodeInput()">Entrar</button>
     </div>
+    <hr style="margin:14px 0; border:none; border-top:1px solid #e2e8f0;" />
+    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+      <span style="font-weight:800; font-size:0.84rem; color:#475569;">Alumnos guardados en esta computadora:</span>
+      <select id="groupFilterSelect" onchange="renderSavedStudentsList()" style="padding:4px 8px; border-radius:8px; border:1px solid #cbd5e1; font-weight:700; font-size:0.8rem;">
+        <option value="ALL">Todos</option>
+        <option value="3A">Grupo 3A</option>
+        <option value="3B">Grupo 3B</option>
+        <option value="3C">Grupo 3C</option>
+      </select>
+    </div>
+    <div id="savedStudentsList" style="max-height:220px; overflow-y:auto;"></div>
   </div>
+</div>
 
-  <div id="toast" class="toast hidden"></div>
+<!-- MODAL EDITAR BLOQUE -->
+<div class="modal-backdrop" id="editBlockModal">
+  <div class="modal-card" style="max-width:380px;">
+    <div class="modal-header">
+      <h3 id="editBlockTitle">Editar bloque</h3>
+      <button class="close-modal" onclick="closeModal('editBlockModal')">✕</button>
+    </div>
+    <div id="editBlockBody"></div>
+    <button class="btn btn-flag" style="width:100%; justify-content:center; margin-top:14px;" onclick="saveEditedBlock()">✅ Listo</button>
+  </div>
+</div>
 
-  <script>
-    /* =========================================================================
-       1. MOTOR DE SONIDO Y MÚSICA DE FONDO (WEB AUDIO API 100% SIN INTERNET)
-       ========================================================================= */
-    const AudioEngine = {
-      ctx: null,
-      ensure() {
-        if (!this.ctx) {
-          const AC = window.AudioContext || window.webkitAudioContext;
-          if (AC) this.ctx = new AC();
-        }
-        if (this.ctx && this.ctx.state === 'suspended') {
-          this.ctx.resume().catch(() => {});
-        }
-      },
-      tone(freq, dur = 0.16, type = 'sine', vol = 0.14, delay = 0) {
-        try {
-          this.ensure();
-          if (!this.ctx) return;
-          const now = this.ctx.currentTime + delay;
-          const osc = this.ctx.createOscillator();
-          const gain = this.ctx.createGain();
-          osc.type = type;
-          osc.frequency.setValueAtTime(freq, now);
-          gain.gain.setValueAtTime(0.001, now);
-          gain.gain.linearRampToValueAtTime(vol, now + 0.015);
-          gain.gain.exponentialRampToValueAtTime(0.0008, now + dur);
-          osc.connect(gain);
-          gain.connect(this.ctx.destination);
-          osc.start(now);
-          osc.stop(now + dur + 0.02);
-        } catch (e) {}
-      },
-      playEffect(name) {
-        if (name === 'click') this.tone(540, 0.07, 'sine', 0.1);
-        else if (name === 'pop') this.tone(680, 0.12, 'triangle', 0.16);
-        else if (name === 'jump') {
-          this.tone(330, 0.1, 'sine', 0.14, 0);
-          this.tone(580, 0.15, 'sine', 0.14, 0.08);
-        } else if (name === 'pet') {
-          this.tone(620, 0.12, 'triangle', 0.15, 0);
-          this.tone(780, 0.18, 'triangle', 0.15, 0.11);
-        } else if (name === 'laser') {
-          this.tone(920, 0.08, 'sawtooth', 0.1, 0);
-          this.tone(340, 0.14, 'sawtooth', 0.1, 0.07);
-        } else if (name === 'win') {
-          [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => this.tone(f, 0.18, 'triangle', 0.16, i * 0.11));
-        }
-      },
-      playNote(noteName) {
-        const map = { Do: 523.25, Re: 587.33, Mi: 659.25, Fa: 698.46, Sol: 783.99, La: 880.0, Si: 987.77 };
-        this.tone(map[noteName] || 523.25, 0.28, 'triangle', 0.18, 0);
-      }
-    };
+<div class="toast" id="toastMsg"></div>
 
-    const BgMusicEngine = {
-      isPlaying: false,
-      style: 'alegre',
-      timerId: null,
-      step: 0,
-      melodies: {
-        alegre: [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880.0, 698.46, 523.25, 659.25, 783.99, 1046.5, 880.0, 783.99, 659.25, 587.33],
-        aventura: [392.0, 523.25, 659.25, 523.25, 440.0, 587.33, 783.99, 659.25, 493.88, 587.33, 783.99, 880.0, 783.99, 659.25, 587.33, 523.25],
-        calma: [523.25, 0, 659.25, 0, 783.99, 0, 659.25, 0, 587.33, 0, 523.25, 0, 440.0, 0, 523.25, 0]
-      },
-      tempos: { alegre: 350, aventura: 310, calma: 450 },
-      start() {
-        if (this.isPlaying) return;
-        AudioEngine.ensure();
-        this.isPlaying = true;
-        this.step = 0;
-        this.tick();
-        this.timerId = setInterval(() => this.tick(), this.tempos[this.style] || 350);
-      },
-      stop() {
-        this.isPlaying = false;
-        if (this.timerId) {
-          clearInterval(this.timerId);
-          this.timerId = null;
-        }
-      },
-      setStyle(s) {
-        this.style = s;
-        if (this.isPlaying) {
-          this.stop();
-          this.start();
-        }
-      },
-      tick() {
-        if (!this.isPlaying) return;
-        const seq = this.melodies[this.style] || this.melodies.alegre;
-        const freq = seq[this.step % seq.length];
-        this.step++;
-        if (freq) AudioEngine.tone(freq, 0.28, 'sine', 0.045, 0);
-      }
-    };
+<script>
+/* ================= DATOS INICIALES ================= */
+const CHARACTERS = [
+  { id: 'cat', name: 'Gato', emoji: '🐱' },
+  { id: 'robot', name: 'Robot', emoji: '🤖' },
+  { id: 'astro', name: 'Astro', emoji: '👩‍🚀' },
+  { id: 'dino', name: 'Dino', emoji: '🦖' },
+  { id: 'dog', name: 'Perro', emoji: '🐶' },
+  { id: 'unicorn', name: 'Unicornio', emoji: '🦄' }
+];
 
-    function toggleBgMusic() {
-      if (BgMusicEngine.isPlaying) BgMusicEngine.stop();
-      else BgMusicEngine.start();
-      updateMusicUI();
-    }
+const BACKGROUNDS = [
+  { id: 'park', name: 'Parque', emoji: '🌳', style: 'linear-gradient(180deg, #7dd3fc 0%, #bae6fd 65%, #4ade80 65%, #22c55e 100%)' },
+  { id: 'space', name: 'Espacio', emoji: '🚀', style: 'radial-gradient(circle at 20% 25%, #312e81 0%, #0f172a 75%, #020617 100%)' },
+  { id: 'ocean', name: 'Mar', emoji: '🐠', style: 'linear-gradient(180deg, #38bdf8 0%, #0284c7 60%, #0369a1 85%, #fde047 85%)' },
+  { id: 'city', name: 'Ciudad', emoji: '🏙️', style: 'linear-gradient(180deg, #93c5fd 0%, #e0f2fe 65%, #64748b 65%, #475569 100%)' },
+  { id: 'forest', name: 'Bosque', emoji: '🍄', style: 'linear-gradient(180deg, #a7f3d0 0%, #34d399 62%, #065f46 62%, #064e3b 100%)' },
+  { id: 'grid', name: 'Cuaderno', emoji: '📐', style: '#ffffff' }
+];
 
-    function changeMusicStyle(s) {
-      BgMusicEngine.setStyle(s);
-      if (!BgMusicEngine.isPlaying) BgMusicEngine.start();
-      updateMusicUI();
-      saveProgressNow(false);
-    }
+const BLOCK_DEFS = {
+  events: [
+    { type: 'flag', label: 'Bandera', icon: '🚩', cat: 'events', hasVal: false },
+    { type: 'tap', label: 'Al tocar', icon: '👆', cat: 'events', hasVal: false },
+    { type: 'receive', label: 'Al recibir', icon: '📩', cat: 'events', hasVal: true, defaultVal: 'Rojo', valType: 'signal' }
+  ],
+  motion: [
+    { type: 'right', label: 'Derecha', icon: '➡️', cat: 'motion', hasVal: true, defaultVal: 3, valType: 'number' },
+    { type: 'left', label: 'Izquierda', icon: '⬅️', cat: 'motion', hasVal: true, defaultVal: 3, valType: 'number' },
+    { type: 'up', label: 'Subir', icon: '⬆️', cat: 'motion', hasVal: true, defaultVal: 3, valType: 'number' },
+    { type: 'down', label: 'Bajar', icon: '⬇️', cat: 'motion', hasVal: true, defaultVal: 3, valType: 'number' },
+    { type: 'turnRight', label: 'Girar Der', icon: '↪️', cat: 'motion', hasVal: true, defaultVal: 6, valType: 'turn' },
+    { type: 'turnLeft', label: 'Girar Izq', icon: '↩️', cat: 'motion', hasVal: true, defaultVal: 6, valType: 'turn' },
+    { type: 'jump', label: 'Saltar', icon: '🦘', cat: 'motion', hasVal: true, defaultVal: 2, valType: 'number' },
+    { type: 'center', label: 'Al centro', icon: '🎯', cat: 'motion', hasVal: false },
+    { type: 'random', label: 'Aleatorio', icon: '🎲', cat: 'motion', hasVal: false }
+  ],
+  looks: [
+    { type: 'say', label: 'Decir', icon: '💬', cat: 'looks', hasVal: true, defaultVal: '¡Hola!', valType: 'text' },
+    { type: 'think', label: 'Pensar', icon: '💭', cat: 'looks', hasVal: true, defaultVal: 'Hmm...', valType: 'text' },
+    { type: 'grow', label: 'Crecer', icon: '🔍', cat: 'looks', hasVal: true, defaultVal: 2, valType: 'number' },
+    { type: 'shrink', label: 'Encoger', icon: '🔎', cat: 'looks', hasVal: true, defaultVal: 2, valType: 'number' },
+    { type: 'resetSize', label: 'Tam. 100%', icon: '🧍', cat: 'looks', hasVal: false },
+    { type: 'color', label: 'Color', icon: '🌈', cat: 'looks', hasVal: true, defaultVal: 60, valType: 'number' },
+    { type: 'show', label: 'Mostrar', icon: '👁️', cat: 'looks', hasVal: false },
+    { type: 'hide', label: 'Esconder', icon: '👻', cat: 'looks', hasVal: false }
+  ],
+  sound: [
+    { type: 'pop', label: 'Pop', icon: '🫧', cat: 'sound', hasVal: false },
+    { type: 'jumpSound', label: 'Salto', icon: '🔊', cat: 'sound', hasVal: false },
+    { type: 'petSound', label: 'Mascota', icon: '🐾', cat: 'sound', hasVal: false },
+    { type: 'laser', label: 'Láser', icon: '⚡', cat: 'sound', hasVal: false },
+    { type: 'win', label: 'Victoria', icon: '🎺', cat: 'sound', hasVal: false },
+    { type: 'note', label: 'Nota', icon: '🎵', cat: 'sound', hasVal: true, defaultVal: 'Do', valType: 'note' }
+  ],
+  control: [
+    { type: 'wait', label: 'Esperar seg', icon: '⏳', cat: 'control', hasVal: true, defaultVal: 1, valType: 'number' },
+    { type: 'repeat', label: 'Repetir', icon: '🔁', cat: 'control', hasVal: true, defaultVal: 4, valType: 'number' },
+    { type: 'endRepeat', label: 'Fin Repetir', icon: '🔚', cat: 'control', hasVal: false },
+    { type: 'speed', label: 'Velocidad', icon: '⚡', cat: 'control', hasVal: true, defaultVal: 'Normal', valType: 'speed' },
+    { type: 'send', label: 'Enviar msg', icon: '📨', cat: 'control', hasVal: true, defaultVal: 'Rojo', valType: 'signal' }
+  ],
+  pen: [
+    { type: 'penDown', label: 'Bajar lápiz', icon: '✏️', cat: 'pen', hasVal: false },
+    { type: 'penUp', label: 'Subir lápiz', icon: '🪶', cat: 'pen', hasVal: false },
+    { type: 'penColor', label: 'Color lápiz', icon: '🎨', cat: 'pen', hasVal: true, defaultVal: '#ef4444', valType: 'color' },
+    { type: 'penClear', label: 'Borrar trazo', icon: '🧹', cat: 'pen', hasVal: false }
+  ]
+};
 
-    function updateMusicUI() {
-      const btn = document.getElementById('btn-music-toggle');
-      const txt = document.getElementById('music-status-text');
-      const sel = document.getElementById('music-style-select');
-      if (sel) sel.value = BgMusicEngine.style;
-      if (BgMusicEngine.isPlaying) {
-        btn.classList.remove('music-off');
-        txt.textContent = 'Música: ON';
-      } else {
-        btn.classList.add('music-off');
-        txt.textContent = 'Música: OFF';
-      }
-    }
+const MISSIONS = [
+  {
+    id: 1,
+    title: 'Misión 1: Primeros Pasos',
+    desc: 'Lleva a tu personaje hasta la estrella amarilla (5 cuadros a la derecha).',
+    hint: 'Usa 🚩 Bandera + ➡️ Derecha (5)',
+    target: { x: 15, y: 7 },
+    check: (st) => Math.abs(st.x - 15) <= 1 && Math.abs(st.y - 7) <= 1
+  },
+  {
+    id: 2,
+    title: 'Misión 2: Saludo en la Cima',
+    desc: 'Sube 4 cuadros hasta la estrella y haz que tu personaje diga "¡Hola!" con el bloque morado Decir.',
+    hint: 'Usa 🚩 Bandera + ⬆️ Subir (4) + 💬 Decir',
+    target: { x: 10, y: 3 },
+    check: (st) => Math.abs(st.x - 10) <= 1 && Math.abs(st.y - 3) <= 1 && st.usedSay
+  },
+  {
+    id: 3,
+    title: 'Misión 3: Camino en Escuadra',
+    desc: 'Avanza 4 cuadros a la derecha y baja 4 cuadros para atrapar la estrella en la esquina.',
+    hint: 'Usa 🚩 Bandera + ➡️ Derecha (4) + ⬇️ Bajar (4)',
+    target: { x: 14, y: 11 },
+    check: (st) => Math.abs(st.x - 14) <= 1 && Math.abs(st.y - 11) <= 1
+  },
+  {
+    id: 4,
+    title: 'Misión 4: Concierto Gigante',
+    desc: 'Haz crecer a tu personaje, toca 2 notas musicales y regrésalo a tamaño normal: 1) Crecer (morado), 2) dos bloques de Nota (verde), 3) Tam. 100% (morado).',
+    hint: '🔍 Crecer + 🎵 Nota + 🎵 Nota + 🧍 Tam. 100%',
+    target: null,
+    check: (st) => st.usedGrow && st.notesPlayed >= 2 && st.usedResetSize
+  },
+  {
+    id: 5,
+    title: 'Misión 5: Cuadrado Geométrico',
+    desc: 'Dibuja un cuadrado siguiendo estos 4 pasos: 1) Bajar lápiz (celeste), 2) Repetir 4 (naranja), 3) adentro pon Derecha 4 y Girar Der 6 (azules, 6 = esquina de 90°), 4) cierra con Fin Repetir (naranja).',
+    hint: '✏️ Bajar lápiz ➔ 🔁 Repetir 4 ➔ ➡️ Derecha 4 + ↪️ Girar Der 6 ➔ 🔚 Fin Repetir',
+    target: null,
+    check: (st) => st.penStrokes >= 4 && st.usedRepeat
+  },
+  {
+    id: 6,
+    title: 'Misión 6: Mensaje Secreto',
+    desc: 'Crea 2 filas: en la Fila 1 pon Bandera + Derecha 3 + Enviar msg (Rojo). En la Fila 2 pon Al recibir (Rojo) + Saltar + Victoria.',
+    hint: 'Fila 1: 🚩 + ➡️ + 📨 Rojo | Fila 2: 📩 Rojo + 🦘 + 🎺',
+    target: null,
+    check: (st) => st.sentSignal && st.receivedSignal
+  }
+];
 
-    /* =========================================================================
-       2. CATÁLOGOS DE PERSONAJES, FONDOS, BLOQUES Y MISIONES
-       ========================================================================= */
-    const SPRITES = [
-      { id: 'cat', name: 'Gato', emoji: '🐱', color: '#fb923c' },
-      { id: 'robot', name: 'Robot', emoji: '🤖', color: '#38bdf8' },
-      { id: 'astro', name: 'Astronauta', emoji: '🧑‍🚀', color: '#a78bfa' },
-      { id: 'dino', name: 'Dino', emoji: '🦖', color: '#4ade80' },
-      { id: 'dog', name: 'Perrito', emoji: '🐶', color: '#facc15' },
-      { id: 'owl', name: 'Búho', emoji: '🦉', color: '#f472b6' }
+/* ================= ESTADO DEL JUEGO ================= */
+const STORAGE_KEY = 'pequecode_jr_students_v1';
+
+let state = {
+  charId: 'cat',
+  bgId: 'park',
+  gridVisible: true,
+  x: 10,
+  y: 7,
+  angle: 0,
+  scale: 1,
+  hue: 0,
+  visible: true,
+  penDown: false,
+  penColor: '#ef4444',
+  speedMs: 320,
+  scripts: [
+    [{ type: 'flag', label: 'Bandera', icon: '🚩', cat: 'events', hasVal: false }]
+  ],
+  activeRowIdx: 0,
+  currentCategory: 'events',
+  activeMissionId: null,
+  completedMissions: [],
+  currentStudent: null, // { code, name, group }
+  selectedGroup: '3A',
+  isRunning: false,
+  runToken: 0,
+  stats: {
+    usedSay: false,
+    usedGrow: false,
+    usedResetSize: false,
+    notesPlayed: 0,
+    penStrokes: 0,
+    usedRepeat: false,
+    sentSignal: false,
+    receivedSignal: false
+  }
+};
+
+/* ================= INICIALIZACIÓN ================= */
+window.addEventListener('DOMContentLoaded', () => {
+  renderPickers();
+  selectCategory('events', document.querySelector('.cat-events'));
+  renderScripts();
+  updateStageVisuals();
+  renderMissionsList();
+  renderSavedStudentsList();
+});
+
+function showToast(msg) {
+  const el = document.getElementById('toastMsg');
+  el.textContent = msg;
+  el.style.display = 'block';
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => { el.style.display = 'none'; }, 2800);
+}
+
+/* ================= ESCENARIO Y PICKERS ================= */
+function renderPickers() {
+  const charEl = document.getElementById('charPicker');
+  charEl.innerHTML = CHARACTERS.map(c => `
+    <div class="pick-card ${state.charId === c.id ? 'selected' : ''}" onclick="selectChar('${c.id}')">
+      <span class="emoji">${c.emoji}</span>${c.name}
+    </div>
+  `).join('');
+
+  const bgEl = document.getElementById('bgPicker');
+  bgEl.innerHTML = BACKGROUNDS.map(b => `
+    <div class="pick-card ${state.bgId === b.id ? 'selected' : ''}" onclick="selectBg('${b.id}')">
+      <span class="emoji">${b.emoji}</span>${b.name}
+    </div>
+  `).join('');
+}
+
+function selectChar(id) {
+  state.charId = id;
+  renderPickers();
+  updateStageVisuals();
+  autoSaveCurrentStudent();
+}
+
+function selectBg(id) {
+  state.bgId = id;
+  renderPickers();
+  updateStageVisuals();
+  autoSaveCurrentStudent();
+}
+
+function toggleGrid() {
+  state.gridVisible = !state.gridVisible;
+  document.getElementById('gridOverlay').classList.toggle('hidden', !state.gridVisible);
+}
+
+function updateStageVisuals() {
+  const charObj = CHARACTERS.find(c => c.id === state.charId) || CHARACTERS[0];
+  const bgObj = BACKGROUNDS.find(b => b.id === state.bgId) || BACKGROUNDS[0];
+
+  const stage = document.getElementById('stage');
+  stage.style.background = bgObj.style;
+
+  const sprite = document.getElementById('sprite');
+  const spriteArt = document.getElementById('spriteArt');
+  spriteArt.textContent = charObj.emoji;
+
+  const leftPct = (state.x / 20) * 100;
+  const topPct = (state.y / 15) * 100;
+  sprite.style.left = leftPct + '%';
+  sprite.style.top = topPct + '%';
+  sprite.style.transform = `translate(-50%, -50%) rotate(${state.angle}deg) scale(${state.scale})`;
+  sprite.style.filter = `hue-rotate(${state.hue}deg)`;
+  sprite.style.opacity = state.visible ? '1' : '0.15';
+
+  document.getElementById('coordsPill').textContent = `Cuadro X: ${Math.round(state.x)} | Y: ${Math.round(state.y)} | Ángulo: ${((state.angle % 360) + 360) % 360}°`;
+}
+
+function resetStage() {
+  stopAll();
+  state.x = 10;
+  state.y = 7;
+  state.angle = 0;
+  state.scale = 1;
+  state.hue = 0;
+  state.visible = true;
+  state.penDown = false;
+  state.speedMs = 320;
+  hideBubble();
+  clearPen();
+  resetStats();
+  updateStageVisuals();
+}
+
+function resetStats() {
+  state.stats = {
+    usedSay: false,
+    usedGrow: false,
+    usedResetSize: false,
+    notesPlayed: 0,
+    penStrokes: 0,
+    usedRepeat: false,
+    sentSignal: false,
+    receivedSignal: false
+  };
+}
+
+function clearPen() {
+  const canvas = document.getElementById('penCanvas');
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+}
+
+function drawPenLine(x1, y1, x2, y2) {
+  const canvas = document.getElementById('penCanvas');
+  const ctx = canvas.getContext('2d');
+  ctx.strokeStyle = state.penColor;
+  ctx.lineWidth = 4;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo((x1 / 20) * canvas.width, (y1 / 15) * canvas.height);
+  ctx.lineTo((x2 / 20) * canvas.width, (y2 / 15) * canvas.height);
+  ctx.stroke();
+  state.stats.penStrokes++;
+}
+
+/* ================= PALETA Y BLOQUES ================= */
+function selectCategory(cat, tabEl) {
+  state.currentCategory = cat;
+  document.querySelectorAll('.cat-tab').forEach(t => t.classList.remove('active'));
+  if (tabEl) tabEl.classList.add('active');
+
+  const palette = document.getElementById('paletteBar');
+  const defs = BLOCK_DEFS[cat] || [];
+  palette.innerHTML = defs.map((b, idx) => `
+    <div class="block b-${b.cat}" onclick="addBlockToActiveRow('${cat}', ${idx})">
+      <span class="b-icon">${b.icon}</span>
+      <span class="b-label">${b.label}</span>
+      ${b.hasVal ? `<span class="b-val">${formatBlockVal(b, b.defaultVal)}</span>` : ''}
+    </div>
+  `).join('');
+}
+
+function formatBlockVal(b, val) {
+  if (b.valType === 'turn') return `${val} (${val * 15}°)`;
+  if (b.valType === 'color') return '●';
+  return val;
+}
+
+function addBlockToActiveRow(cat, idx) {
+  const def = BLOCK_DEFS[cat][idx];
+  const blockInstance = {
+    type: def.type,
+    label: def.label,
+    icon: def.icon,
+    cat: def.cat,
+    hasVal: def.hasVal,
+    val: def.defaultVal,
+    valType: def.valType
+  };
+  if (!state.scripts[state.activeRowIdx]) {
+    state.scripts[state.activeRowIdx] = [];
+  }
+  state.scripts[state.activeRowIdx].push(blockInstance);
+  renderScripts();
+  autoSaveCurrentStudent();
+}
+
+function addNewRow() {
+  state.scripts.push([]);
+  state.activeRowIdx = state.scripts.length - 1;
+  renderScripts();
+}
+
+function clearAllScripts() {
+  state.scripts = [[{ type: 'flag', label: 'Bandera', icon: '🚩', cat: 'events', hasVal: false }]];
+  state.activeRowIdx = 0;
+  renderScripts();
+  autoSaveCurrentStudent();
+}
+
+function removeBlock(rowIdx, blockIdx, ev) {
+  ev.stopPropagation();
+  state.scripts[rowIdx].splice(blockIdx, 1);
+  if (state.scripts[rowIdx].length === 0 && state.scripts.length > 1) {
+    state.scripts.splice(rowIdx, 1);
+    state.activeRowIdx = Math.max(0, state.scripts.length - 1);
+  }
+  renderScripts();
+  autoSaveCurrentStudent();
+}
+
+function renderScripts() {
+  const container = document.getElementById('scriptsContainer');
+  container.innerHTML = state.scripts.map((row, rIdx) => `
+    <div class="script-row" style="${rIdx === state.activeRowIdx ? 'border-color:#3b82f6; background:#eff6ff44;' : ''}" onclick="state.activeRowIdx=${rIdx}">
+      <span style="font-size:0.72rem; font-weight:800; color:#64748b; margin-right:4px;">Fila ${rIdx + 1}:</span>
+      ${row.map((b, bIdx) => `
+        <div class="block b-${b.cat}" id="blk-${rIdx}-${bIdx}" onclick="openEditBlock(${rIdx}, ${bIdx}, event)">
+          <span class="del-btn" onclick="removeBlock(${rIdx}, ${bIdx}, event)">✕</span>
+          <span class="b-icon">${b.icon}</span>
+          <span class="b-label">${b.label}</span>
+          ${b.hasVal ? `<span class="b-val" style="${b.valType === 'color' ? 'background:' + b.val + '; color:white;' : ''}">${formatBlockVal(b, b.val)}</span>` : ''}
+        </div>
+      `).join('')}
+      ${row.length === 0 ? '<span style="font-size:0.78rem; color:#94a3b8;">Toca un bloque arriba para agregarlo aquí</span>' : ''}
+    </div>
+  `).join('');
+}
+
+/* ================= EDICIÓN DE BLOQUES ================= */
+let editingTarget = null;
+
+function openEditBlock(rIdx, bIdx, ev) {
+  ev.stopPropagation();
+  state.activeRowIdx = rIdx;
+  const blk = state.scripts[rIdx][bIdx];
+  if (!blk || !blk.hasVal) return;
+
+  editingTarget = { rIdx, bIdx };
+  document.getElementById('editBlockTitle').textContent = `${blk.icon} Editar: ${blk.label}`;
+  const body = document.getElementById('editBlockBody');
+
+  if (blk.valType === 'number') {
+    body.innerHTML = `
+      <label style="font-weight:800; font-size:0.9rem;">Escribe un número (1 a 20):</label>
+      <input type="number" id="editValInput" class="input-field" min="1" max="20" value="${blk.val}" />
+    `;
+  } else if (blk.valType === 'turn') {
+    body.innerHTML = `
+      <label style="font-weight:800; font-size:0.9rem;">Pasos de giro (1 paso = 15°):</label>
+      <input type="number" id="editValInput" class="input-field" min="1" max="24" value="${blk.val}" oninput="document.getElementById('degPreview').textContent = (this.value * 15) + ' grados'" />
+      <p style="margin-top:8px; font-weight:800; color:#2563eb; font-size:0.9rem;">Equivale a: <span id="degPreview">${blk.val * 15} grados</span> (6 = esquina cuadrada de 90°)</p>
+    `;
+  } else if (blk.valType === 'text') {
+    body.innerHTML = `
+      <label style="font-weight:800; font-size:0.9rem;">Escribe el mensaje:</label>
+      <input type="text" id="editValInput" class="input-field" maxlength="28" value="${blk.val}" />
+    `;
+  } else if (blk.valType === 'note') {
+    const notes = ['Do', 'Re', 'Mi', 'Fa', 'Sol', 'La', 'Si'];
+    body.innerHTML = `
+      <label style="font-weight:800; font-size:0.9rem;">Elige la nota musical:</label>
+      <select id="editValInput" class="input-field">
+        ${notes.map(n => `<option value="${n}" ${blk.val === n ? 'selected' : ''}>${n}</option>`).join('')}
+      </select>
+    `;
+  } else if (blk.valType === 'signal') {
+    const cols = ['Rojo', 'Azul', 'Verde'];
+    body.innerHTML = `
+      <label style="font-weight:800; font-size:0.9rem;">Elige el color de la señal:</label>
+      <select id="editValInput" class="input-field">
+        ${cols.map(c => `<option value="${c}" ${blk.val === c ? 'selected' : ''}>${c}</option>`).join('')}
+      </select>
+    `;
+  } else if (blk.valType === 'speed') {
+    const speeds = ['Lento', 'Normal', 'Rápido'];
+    body.innerHTML = `
+      <label style="font-weight:800; font-size:0.9rem;">Elige la velocidad:</label>
+      <select id="editValInput" class="input-field">
+        ${speeds.map(s => `<option value="${s}" ${blk.val === s ? 'selected' : ''}>${s}</option>`).join('')}
+      </select>
+    `;
+  } else if (blk.valType === 'color') {
+    const palette = [
+      { name: 'Rojo', hex: '#ef4444' },
+      { name: 'Azul', hex: '#3b82f6' },
+      { name: 'Verde', hex: '#22c55e' },
+      { name: 'Amarillo', hex: '#eab308' },
+      { name: 'Morado', hex: '#a855f7' },
+      { name: 'Negro', hex: '#0f172a' }
     ];
+    body.innerHTML = `
+      <label style="font-weight:800; font-size:0.9rem;">Elige el color del lápiz:</label>
+      <select id="editValInput" class="input-field">
+        ${palette.map(p => `<option value="${p.hex}" ${blk.val === p.hex ? 'selected' : ''}>${p.name}</option>`).join('')}
+      </select>
+    `;
+  }
 
-    const BACKGROUNDS = [
-      { id: 'park', name: 'Parque', emoji: '🌳', sky: '#bae6fd', ground: '#4ade80', dark: false },
-      { id: 'space', name: 'Espacio', emoji: '🚀', sky: '#0f172a', ground: '#1e1b4b', dark: true },
-      { id: 'city', name: 'Ciudad', emoji: '🏙️', sky: '#fde68a', ground: '#94a3b8', dark: false },
-      { id: 'ocean', name: 'Mar', emoji: '🐠', sky: '#38bdf8', ground: '#0284c7', dark: false },
-      { id: 'school', name: 'Salón', emoji: '🏫', sky: '#fef3c7', ground: '#d97706', dark: false },
-      { id: 'forest', name: 'Bosque', emoji: '🧚', sky: '#a7f3d0', ground: '#15803d', dark: false }
-    ];
+  openModal('editBlockModal');
+}
 
-    const CATEGORIES = [
-      { id: 'events', label: 'Eventos', emoji: '🟡', color: '#eab308', text: '#422006' },
-      { id: 'motion', label: 'Movimiento', emoji: '🔵', color: '#2563eb', text: '#ffffff' },
-      { id: 'looks',  label: 'Apariencia', emoji: '🟣', color: '#9333ea', text: '#ffffff' },
-      { id: 'sound',  label: 'Sonido', emoji: '🟢', color: '#16a34a', text: '#ffffff' },
-      { id: 'control',label: 'Control', emoji: '🟠', color: '#ea580c', text: '#ffffff' },
-      { id: 'pen',    label: 'Lápiz', emoji: '🩵', color: '#0891b2', text: '#ffffff' }
-    ];
+function saveEditedBlock() {
+  if (!editingTarget) return;
+  const blk = state.scripts[editingTarget.rIdx][editingTarget.bIdx];
+  const inp = document.getElementById('editValInput');
+  if (inp) {
+    if (blk.valType === 'number' || blk.valType === 'turn') {
+      const n = parseInt(inp.value, 10);
+      blk.val = isNaN(n) ? 1 : Math.max(1, Math.min(24, n));
+    } else {
+      blk.val = inp.value;
+    }
+  }
+  closeModal('editBlockModal');
+  renderScripts();
+  autoSaveCurrentStudent();
+}
 
-    const BLOCK_DEFS = {
-      start_flag:  { cat: 'events',  label: 'Bandera',    icon: '🚩', paramType: null },
-      start_tap:   { cat: 'events',  label: 'Al tocar',   icon: '👆', paramType: null },
-      start_msg:   { cat: 'events',  label: 'Al recibir', icon: '📩', paramType: 'channel', defaultVal: 'Rojo' },
+/* ================= MOTOR DE EJECUCIÓN ================= */
+function sleep(ms) {
+  return new Promise(res => setTimeout(res, ms));
+}
 
-      move_right:  { cat: 'motion',  label: 'Derecha',    icon: '➡️', paramType: 'number', defaultVal: 2 },
-      move_left:   { cat: 'motion',  label: 'Izquierda',  icon: '⬅️', paramType: 'number', defaultVal: 2 },
-      move_up:     { cat: 'motion',  label: 'Subir',      icon: '⬆️', paramType: 'number', defaultVal: 2 },
-      move_down:   { cat: 'motion',  label: 'Bajar',      icon: '⬇️', paramType: 'number', defaultVal: 2 },
-      turn_right:  { cat: 'motion',  label: 'Girar Der',  icon: '↪️', paramType: 'angle',  defaultVal: 90 },
-      turn_left:   { cat: 'motion',  label: 'Girar Izq',  icon: '↩️', paramType: 'angle',  defaultVal: 90 },
-      jump:        { cat: 'motion',  label: 'Saltar',     icon: '🦘', paramType: 'number', defaultVal: 3 },
-      go_center:   { cat: 'motion',  label: 'Al centro',  icon: '🎯', paramType: null },
-      go_random:   { cat: 'motion',  label: 'Aleatorio',  icon: '🎲', paramType: null },
+function stopAll() {
+  state.runToken++;
+  state.isRunning = false;
+  document.querySelectorAll('.block.running').forEach(el => el.classList.remove('running'));
+}
 
-      say:         { cat: 'looks',   label: 'Decir',      icon: '💬', paramType: 'text',   defaultVal: '¡Hola!' },
-      think:       { cat: 'looks',   label: 'Pensar',     icon: '💭', paramType: 'text',   defaultVal: 'Hmm...' },
-      grow:        { cat: 'looks',   label: 'Crecer',     icon: '🔍', paramType: 'number', defaultVal: 2 },
-      shrink:      { cat: 'looks',   label: 'Encoger',    icon: '🔎', paramType: 'number', defaultVal: 2 },
-      reset_size:  { cat: 'looks',   label: 'Tam. 100%',  icon: '📏', paramType: null },
-      color_shift: { cat: 'looks',   label: 'Color',      icon: '🎨', paramType: null },
-      show_sprite: { cat: 'looks',   label: 'Mostrar',    icon: '👁️', paramType: null },
-      hide_sprite: { cat: 'looks',   label: 'Esconder',   icon: '🙈', paramType: null },
+async function runAllFlagScripts() {
+  stopAll();
+  resetStats();
+  const token = ++state.runToken;
+  state.isRunning = true;
 
-      sound_pop:   { cat: 'sound',   label: 'Pop',        icon: '🫧', paramType: null },
-      sound_jump:  { cat: 'sound',   label: 'Salto',      icon: '🔊', paramType: null },
-      sound_pet:   { cat: 'sound',   label: 'Mascota',    icon: '🐾', paramType: null },
-      sound_laser: { cat: 'sound',   label: 'Láser',      icon: '⚡', paramType: null },
-      sound_win:   { cat: 'sound',   label: 'Victoria',   icon: '🎺', paramType: null },
-      sound_note:  { cat: 'sound',   label: 'Nota',       icon: '🎵', paramType: 'note',   defaultVal: 'Do' },
+  const promises = [];
+  state.scripts.forEach((row, rIdx) => {
+    if (row.length > 0 && row[0].type === 'flag') {
+      promises.push(executeRowFrom(rIdx, 1, token));
+    }
+  });
+  await Promise.all(promises);
+  if (token === state.runToken) {
+    state.isRunning = false;
+    if (state.activeMissionId) checkMissionCompletion(true);
+  }
+}
 
-      wait_sec:    { cat: 'control', label: 'Esperar',    icon: '⏳', paramType: 'number', defaultVal: 1 },
-      repeat_start:{ cat: 'control', label: 'Repetir',    icon: '🔁', paramType: 'number', defaultVal: 4 },
-      repeat_end:  { cat: 'control', label: 'Fin Repetir',icon: '🔚', paramType: null },
-      speed_set:   { cat: 'control', label: 'Velocidad',  icon: '⚡', paramType: 'speed',  defaultVal: 'Normal' },
-      send_msg:    { cat: 'control', label: 'Enviar msg', icon: '📨', paramType: 'channel', defaultVal: 'Rojo' },
+async function runTapScripts() {
+  const token = state.runToken || ++state.runToken;
+  const promises = [];
+  state.scripts.forEach((row, rIdx) => {
+    if (row.length > 0 && row[0].type === 'tap') {
+      promises.push(executeRowFrom(rIdx, 1, token));
+    }
+  });
+  await Promise.all(promises);
+}
 
-      pen_down:    { cat: 'pen',     label: 'Bajar lápiz',icon: '✏️', paramType: null },
-      pen_up:      { cat: 'pen',     label: 'Subir lápiz',icon: '🖊️', paramType: null },
-      pen_color:   { cat: 'pen',     label: 'Color lápiz',icon: '🖍️', paramType: 'pcolor', defaultVal: 'Rojo' },
-      pen_clear:   { cat: 'pen',     label: 'Borrar trazo',icon: '🧹', paramType: null }
-    };
+async function triggerSignalScripts(color, token) {
+  const promises = [];
+  state.scripts.forEach((row, rIdx) => {
+    if (row.length > 0 && row[0].type === 'receive' && row[0].val === color) {
+      state.stats.receivedSignal = true;
+      promises.push(executeRowFrom(rIdx, 1, token));
+    }
+  });
+  await Promise.all(promises);
+}
 
-    const PEN_COLOR_MAP = {
-      Rojo: '#ef4444',
-      Azul: '#2563eb',
-      Verde: '#16a34a',
-      Morado: '#9333ea',
-      Naranja: '#ea580c'
-    };
+async function executeRowFrom(rIdx, startIdx, token) {
+  const row = state.scripts[rIdx];
+  if (!row) return;
 
-    const MISSIONS = [
-      {
-        id: 1,
-        title: 'Misión 1: Primeros pasos',
-        desc: 'Cuenta los cuadros y lleva tu personaje hasta la estrella dorada (Columna 12, Fila 8).',
-        setup: { bgId: 'park', startX: 4, startY: 8, target: { x: 12, y: 8, emoji: '⭐' } },
-        check: (st) => st.x === 12 && st.y === 8
-      },
-      {
-        id: 2,
-        title: 'Misión 2: Saludo espacial',
-        desc: 'Viaja hasta el planeta (Columna 14, Fila 5) y usa el bloque "Decir" para saludar.',
-        setup: { bgId: 'space', startX: 4, startY: 10, target: { x: 14, y: 5, emoji: '🪐' } },
-        check: (st) => st.x === 14 && st.y === 5 && st.didSay
-      },
-      {
-        id: 3,
-        title: 'Misión 3: El salto del explorador',
-        desc: 'Usa el bloque "Saltar" (mínimo 3) y llega al banderín en Columna 13, Fila 9.',
-        setup: { bgId: 'forest', startX: 5, startY: 9, target: { x: 13, y: 9, emoji: '🚩' } },
-        check: (st) => st.x === 13 && st.y === 9 && st.didJump
-      },
-      {
-        id: 4,
-        title: 'Misión 4: Poder de repetición',
-        desc: 'Usa un bloque "Repetir" para avanzar hasta el cofre del tesoro en Columna 16, Fila 8.',
-        setup: { bgId: 'ocean', startX: 4, startY: 8, target: { x: 16, y: 8, emoji: '💎' } },
-        check: (st) => st.x === 16 && st.y === 8 && st.usedRepeat
-      },
-      {
-        id: 5,
-        title: 'Misión 5: Cuadrado geométrico',
-        desc: 'Usa "Bajar lápiz" y "Repetir 4" con movimientos y giros de 90° para dibujar un cuadrado.',
-        setup: { bgId: 'school', startX: 7, startY: 5, target: null },
-        check: (st) => st.penStrokes.length >= 4 && st.usedRepeat
-      },
-      {
-        id: 6,
-        title: 'Misión 6: Concierto y baile',
-        desc: 'Haz que tu personaje gire, cambie de color y toque al menos 3 notas musicales.',
-        setup: { bgId: 'city', startX: 10, startY: 8, target: null },
-        check: (st) => st.notesPlayed >= 3 && st.didTurn && st.didColor
-      }
-    ];
+  let i = startIdx;
+  const loopStack = [];
 
-    /* =========================================================================
-       3. ESTADO GLOBAL DE LA APLICACIÓN
-       ========================================================================= */
-    const COLS = 20;
-    const ROWS = 15;
+  while (i < row.length) {
+    if (token !== state.runToken) return;
+    const blk = row[i];
+    const domBlk = document.getElementById(`blk-${rIdx}-${i}`);
+    if (domBlk) domBlk.classList.add('running');
 
-    const state = {
-      spriteId: 'cat',
-      bgId: 'park',
-      showGrid: true,
-      selectedCat: 'motion',
-
-      startX: 4,
-      startY: 8,
-      x: 4,
-      y: 8,
-      angle: 0,
-      scale: 1,
-      visible: true,
-      hueShift: 0,
-      speechText: '',
-      speechType: 'say',
-
-      penDown: false,
-      penColor: '#ef4444',
-      penStrokes: [],
-
-      speedDelay: 320,
-      isRunning: false,
-      runToken: 0,
-
-      // Telemetría de misiones
-      didSay: false,
-      didJump: false,
-      usedRepeat: false,
-      notesPlayed: 0,
-      didTurn: false,
-      didColor: false,
-
-      program: [
-        { uid: 1, type: 'start_flag', value: null },
-        { uid: 2, type: 'pen_down', value: null },
-        { uid: 3, type: 'move_right', value: 4 },
-        { uid: 4, type: 'say', value: '¡Hola!' }
-      ],
-      nextUid: 5,
-
-      activeMission: null,
-      completedMissions: [],
-
-      currentStudent: null,
-      selectedRegGroup: '3A',
-      studentListFilter: 'ALL',
-
-      editingUid: null,
-      tempEditVal: null
-    };
-
-    const STUDENTS_DB_KEY = 'pequecode_jr_students_v2';
-    const ACTIVE_CODE_KEY = 'pequecode_jr_active_code_v2';
-
-    /* =========================================================================
-       4. INICIALIZACIÓN Y RENDERIZADO DE CONTROLES
-       ========================================================================= */
-    function init() {
-      const restored = loadLastActiveStudent();
-      renderSpriteSelector();
-      renderBgSelector();
-      renderCategoryTabs();
-      renderPalette();
-      renderWorkspace();
-      updateMissionsBadge();
-      updateMusicUI();
-      updateStudentPillUI();
-      updateCoordsDisplay();
-      resizeCanvas();
-      window.addEventListener('resize', resizeCanvas);
-
-      const canvas = document.getElementById('stage-canvas');
-      canvas.addEventListener('click', handleCanvasClick);
-
-      if (restored) {
-        setTimeout(() => {
-          showToast(`¡Bienvenido de nuevo, ${restored.name} (${restored.group})! Código: ${restored.code} ⭐`);
-        }, 300);
-      }
+    if (blk.type === 'repeat') {
+      state.stats.usedRepeat = true;
+      const count = Math.max(1, parseInt(blk.val, 10) || 1);
+      loopStack.push({ startIdx: i + 1, remaining: count - 1 });
+      await sleep(120);
+      if (domBlk) domBlk.classList.remove('running');
+      i++;
+      continue;
     }
 
-    function renderSpriteSelector() {
-      const grid = document.getElementById('sprite-grid');
-      grid.innerHTML = SPRITES.map(s => `
-        <div class="choice-card ${state.spriteId === s.id ? 'active' : ''}" onclick="selectSprite('${s.id}')">
-          <div class="choice-emoji">${s.emoji}</div>
-          <div class="choice-name">${s.name}</div>
-        </div>
-      `).join('');
-    }
-
-    function renderBgSelector() {
-      const grid = document.getElementById('bg-grid');
-      grid.innerHTML = BACKGROUNDS.map(b => `
-        <div class="choice-card ${state.bgId === b.id ? 'active' : ''}" onclick="selectBg('${b.id}')">
-          <div class="choice-emoji">${b.emoji}</div>
-          <div class="choice-name">${b.name}</div>
-        </div>
-      `).join('');
-    }
-
-    function selectSprite(id) {
-      if (state.isRunning) return;
-      AudioEngine.playEffect('click');
-      state.spriteId = id;
-      renderSpriteSelector();
-      drawStage();
-      saveProgressNow(false);
-    }
-
-    function selectBg(id) {
-      AudioEngine.playEffect('click');
-      state.bgId = id;
-      renderBgSelector();
-      drawStage();
-      saveProgressNow(false);
-    }
-
-    function toggleGrid() {
-      AudioEngine.playEffect('click');
-      state.showGrid = !state.showGrid;
-      document.getElementById('grid-text').textContent = `Cuadrícula: ${state.showGrid ? 'SÍ' : 'NO'}`;
-      drawStage();
-      saveProgressNow(false);
-    }
-
-    function renderCategoryTabs() {
-      const container = document.getElementById('category-tabs');
-      container.innerHTML = CATEGORIES.map(c => `
-        <button class="cat-tab ${state.selectedCat === c.id ? 'active' : ''}"
-          style="background:${c.color};color:${c.text};"
-          onclick="selectCategory('${c.id}')">
-          <span>${c.emoji}</span> ${c.label}
-        </button>
-      `).join('');
-    }
-
-    function selectCategory(catId) {
-      AudioEngine.playEffect('click');
-      state.selectedCat = catId;
-      renderCategoryTabs();
-      renderPalette();
-    }
-
-    function renderPalette() {
-      const container = document.getElementById('palette-blocks');
-      const keys = Object.keys(BLOCK_DEFS).filter(k => BLOCK_DEFS[k].cat === state.selectedCat);
-      container.innerHTML = keys.map(type => {
-        const def = BLOCK_DEFS[type];
-        const paramHtml = def.paramType !== null ? `<span class="block-param">${def.defaultVal}</span>` : '';
-        return `
-          <div class="prog-block cat-${def.cat}" onclick="addBlock('${type}')">
-            <span class="block-icon">${def.icon}</span>
-            <span>${def.label}</span>
-            ${paramHtml}
-          </div>
-        `;
-      }).join('');
-    }
-
-    function renderWorkspace(activeUid = null) {
-      const track = document.getElementById('workspace-area');
-      if (state.program.length === 0) {
-        track.innerHTML = `<div style="color:#94a3b8;font-size:0.85rem;font-weight:700;padding:12px;">
-          Toca cualquier bloque de colores de arriba para agregarlo aquí 👆
-        </div>`;
-        return;
-      }
-
-      track.innerHTML = state.program.map((blk, idx) => {
-        const def = BLOCK_DEFS[blk.type];
-        const arrow = idx > 0 ? `<span class="connector-arrow">➜</span>` : '';
-        const paramHtml = def.paramType !== null ? `<span class="block-param">${blk.value}</span>` : '';
-        const runClass = activeUid === blk.uid ? 'running-now' : '';
-        return `
-          ${arrow}
-          <div class="prog-block cat-${def.cat} ${runClass}" onclick="openEditBlock(${blk.uid})">
-            <button class="block-del" onclick="removeBlock(${blk.uid}, event)" title="Quitar bloque">✕</button>
-            <span class="block-icon">${def.icon}</span>
-            <span>${def.label}</span>
-            ${paramHtml}
-          </div>
-        `;
-      }).join('');
-    }
-
-    function addBlock(type) {
-      if (state.isRunning) return;
-      AudioEngine.playEffect('pop');
-      const def = BLOCK_DEFS[type];
-      state.program.push({
-        uid: state.nextUid++,
-        type,
-        value: def.paramType !== null ? def.defaultVal : null
-      });
-      renderWorkspace();
-      saveProgressNow(false);
-      const track = document.getElementById('workspace-area');
-      setTimeout(() => { track.scrollLeft = track.scrollWidth; }, 30);
-    }
-
-    function removeBlock(uid, ev) {
-      ev.stopPropagation();
-      if (state.isRunning) return;
-      AudioEngine.playEffect('click');
-      state.program = state.program.filter(b => b.uid !== uid);
-      renderWorkspace();
-      saveProgressNow(false);
-    }
-
-    function clearWorkspace() {
-      if (state.isRunning) stopExecution();
-      AudioEngine.playEffect('click');
-      state.program = [{ uid: state.nextUid++, type: 'start_flag', value: null }];
-      renderWorkspace();
-      saveProgressNow(false);
-      showToast('Área de bloques limpia ✨');
-    }
-
-    /* =========================================================================
-       5. EDICIÓN DE PARÁMETROS DE BLOQUES
-       ========================================================================= */
-    function openEditBlock(uid) {
-      if (state.isRunning) return;
-      const blk = state.program.find(b => b.uid === uid);
-      if (!blk) return;
-      const def = BLOCK_DEFS[blk.type];
-      if (!def.paramType) {
-        AudioEngine.playEffect('click');
-        return;
-      }
-
-      AudioEngine.playEffect('click');
-      state.editingUid = uid;
-      state.tempEditVal = blk.value;
-      document.getElementById('edit-modal-title').textContent = `${def.icon} ${def.label}`;
-      const body = document.getElementById('edit-modal-body');
-
-      if (def.paramType === 'number') {
-        body.innerHTML = `
-          <div style="display:flex;align-items:center;justify-content:center;gap:14px;">
-            <button onclick="stepEditNum(-1)" style="width:44px;height:44px;border-radius:12px;border:none;background:#e2e8f0;font-size:1.4rem;font-weight:900;cursor:pointer;">−</button>
-            <span id="edit-num-disp" style="font-size:2rem;font-weight:900;color:#1e293b;min-width:50px;">${blk.value}</span>
-            <button onclick="stepEditNum(1)" style="width:44px;height:44px;border-radius:12px;border:none;background:#e2e8f0;font-size:1.4rem;font-weight:900;cursor:pointer;">+</button>
-          </div>
-        `;
-      } else if (def.paramType === 'text') {
-        body.innerHTML = `
-          <input id="edit-text-inp" type="text" maxlength="24" value="${String(blk.value).replace(/"/g, '&quot;')}"
-            oninput="state.tempEditVal = this.value"
-            style="width:100%;padding:10px;border:2.5px solid #93c5fd;border-radius:12px;font-size:1rem;font-weight:800;text-align:center;" />
-        `;
-      } else {
-        const optionsMap = {
-          angle: [30, 45, 90, 180],
-          note: ['Do', 'Re', 'Mi', 'Fa', 'Sol', 'La', 'Si'],
-          speed: ['Lento', 'Normal', 'Rápido'],
-          channel: ['Rojo', 'Azul', 'Verde'],
-          pcolor: ['Rojo', 'Azul', 'Verde', 'Morado', 'Naranja']
-        };
-        const opts = optionsMap[def.paramType] || [];
-        body.innerHTML = `
-          <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;">
-            ${opts.map(o => `
-              <button class="edit-opt-btn" data-val="${o}" onclick="selectEditOption('${o}')"
-                style="padding:8px 14px;border-radius:12px;border:2px solid ${String(blk.value) === String(o) ? '#2563eb' : '#cbd5e1'};background:${String(blk.value) === String(o) ? '#dbeafe' : '#f8fafc'};font-weight:800;cursor:pointer;">
-                ${o}
-              </button>
-            `).join('')}
-          </div>
-        `;
-      }
-
-      document.getElementById('edit-modal').classList.remove('hidden');
-    }
-
-    function stepEditNum(delta) {
-      const next = Math.max(1, Math.min(18, Number(state.tempEditVal) + delta));
-      state.tempEditVal = next;
-      const disp = document.getElementById('edit-num-disp');
-      if (disp) disp.textContent = next;
-    }
-
-    function selectEditOption(val) {
-      state.tempEditVal = isNaN(Number(val)) ? val : Number(val);
-      document.querySelectorAll('.edit-opt-btn').forEach(btn => {
-        const active = String(btn.dataset.val) === String(val);
-        btn.style.borderColor = active ? '#2563eb' : '#cbd5e1';
-        btn.style.background = active ? '#dbeafe' : '#f8fafc';
-      });
-    }
-
-    function closeEditModal() {
-      document.getElementById('edit-modal').classList.add('hidden');
-      state.editingUid = null;
-    }
-
-    function confirmEditModal() {
-      const blk = state.program.find(b => b.uid === state.editingUid);
-      if (blk) {
-        blk.value = state.tempEditVal;
-        AudioEngine.playEffect('pop');
-        renderWorkspace();
-        saveProgressNow(false);
-      }
-      closeEditModal();
-    }
-
-    /* =========================================================================
-       6. DIBUJO DEL ESCENARIO Y PERSONAJE EN CANVAS
-       ========================================================================= */
-    function resizeCanvas() {
-      const canvas = document.getElementById('stage-canvas');
-      const rect = canvas.parentElement.getBoundingClientRect();
-      const dpr = window.devicePixelRatio || 1;
-      canvas.width = Math.max(300, Math.floor(rect.width * dpr));
-      canvas.height = Math.max(220, Math.floor(rect.height * dpr));
-      drawStage();
-    }
-
-    function updateCoordsDisplay() {
-      const el = document.getElementById('coords-display');
-      if (el) el.textContent = `Columna: ${state.x} • Fila: ${state.y}`;
-    }
-
-    function drawStage() {
-      const canvas = document.getElementById('stage-canvas');
-      if (!canvas) return;
-      const ctx = canvas.getContext('2d');
-      const w = canvas.width;
-      const h = canvas.height;
-      const cw = w / COLS;
-      const ch = h / ROWS;
-
-      const bg = BACKGROUNDS.find(b => b.id === state.bgId) || BACKGROUNDS[0];
-
-      // 1. Fondo ilustrado
-      ctx.clearRect(0, 0, w, h);
-      ctx.fillStyle = bg.sky;
-      ctx.fillRect(0, 0, w, h * 0.68);
-      ctx.fillStyle = bg.ground;
-      ctx.fillRect(0, h * 0.68, w, h * 0.32);
-
-      // Decoraciones por escenario
-      ctx.font = `${Math.floor(ch * 1.4)}px serif`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      if (bg.id === 'park') {
-        ctx.fillText('☀️', w * 0.88, h * 0.14);
-        ctx.fillText('☁️', w * 0.22, h * 0.16);
-        ctx.fillText('🌳', w * 0.14, h * 0.62);
-        ctx.fillText('🌷', w * 0.78, h * 0.78);
-      } else if (bg.id === 'space') {
-        ctx.fillText('🌙', w * 0.85, h * 0.16);
-        ctx.fillText('✨', w * 0.25, h * 0.2);
-        ctx.fillText('🪐', w * 0.52, h * 0.24);
-        ctx.fillText('🛸', w * 0.18, h * 0.78);
-      } else if (bg.id === 'city') {
-        ctx.fillText('🏢', w * 0.18, h * 0.58);
-        ctx.fillText('🏫', w * 0.82, h * 0.58);
-        ctx.fillText('🚗', w * 0.32, h * 0.82);
-      } else if (bg.id === 'ocean') {
-        ctx.fillText('🫧', w * 0.2, h * 0.22);
-        ctx.fillText('🐙', w * 0.84, h * 0.78);
-        ctx.fillText('🪸', w * 0.18, h * 0.8);
-      } else if (bg.id === 'school') {
-        ctx.fillText('📚', w * 0.16, h * 0.62);
-        ctx.fillText('🖍️', w * 0.84, h * 0.78);
-        ctx.fillText('🖼️', w * 0.5, h * 0.22);
-      } else if (bg.id === 'forest') {
-        ctx.fillText('🌲', w * 0.15, h * 0.6);
-        ctx.fillText('🌳', w * 0.85, h * 0.6);
-        ctx.fillText('🍄', w * 0.3, h * 0.82);
-      }
-
-      // 2. Cuadrícula 20x15
-      if (state.showGrid) {
-        ctx.strokeStyle = bg.dark ? 'rgba(255,255,255,0.16)' : 'rgba(15,23,42,0.12)';
-        ctx.lineWidth = 1;
-        for (let c = 1; c < COLS; c++) {
-          ctx.beginPath();
-          ctx.moveTo(c * cw, 0);
-          ctx.lineTo(c * cw, h);
-          ctx.stroke();
-        }
-        for (let r = 1; r < ROWS; r++) {
-          ctx.beginPath();
-          ctx.moveTo(0, r * ch);
-          ctx.lineTo(w, r * ch);
-          ctx.stroke();
+    if (blk.type === 'endRepeat') {
+      if (domBlk) domBlk.classList.remove('running');
+      if (loopStack.length > 0) {
+        const top = loopStack[loopStack.length - 1];
+        if (top.remaining > 0) {
+          top.remaining--;
+          i = top.startIdx;
+          continue;
+        } else {
+          loopStack.pop();
         }
       }
-
-      // 3. Trazos del Lápiz
-      ctx.lineCap = 'round';
-      for (const seg of state.penStrokes) {
-        ctx.strokeStyle = seg.color;
-        ctx.lineWidth = Math.max(3, cw * 0.14);
-        ctx.beginPath();
-        ctx.moveTo((seg.x1 - 0.5) * cw, (seg.y1 - 0.5) * ch);
-        ctx.lineTo((seg.x2 - 0.5) * cw, (seg.y2 - 0.5) * ch);
-        ctx.stroke();
-      }
-
-      // 4. Objetivo de Misión Activa
-      if (state.activeMission && state.activeMission.setup.target) {
-        const t = state.activeMission.setup.target;
-        const tx = (t.x - 0.5) * cw;
-        const ty = (t.y - 0.5) * ch;
-        ctx.fillStyle = 'rgba(250, 204, 21, 0.35)';
-        ctx.beginPath();
-        ctx.arc(tx, ty, cw * 0.72, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.font = `${Math.floor(cw * 1.15)}px serif`;
-        ctx.fillText(t.emoji, tx, ty);
-      }
-
-      // 5. Personaje
-      if (state.visible) {
-        const sp = SPRITES.find(s => s.id === state.spriteId) || SPRITES[0];
-        const px = (state.x - 0.5) * cw;
-        const py = (state.y - 0.5) * ch;
-        const radius = cw * 0.78 * state.scale;
-
-        ctx.save();
-        ctx.translate(px, py);
-        ctx.rotate((state.angle * Math.PI) / 180);
-        if (state.hueShift !== 0) {
-          ctx.filter = `hue-rotate(${state.hueShift}deg)`;
-        }
-
-        ctx.fillStyle = 'rgba(255,255,255,0.85)';
-        ctx.beginPath();
-        ctx.arc(0, 0, radius, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.font = `${Math.floor(radius * 1.55)}px serif`;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(sp.emoji, 0, 2);
-        ctx.restore();
-      }
-
-      // 6. Globo de diálogo o pensamiento
-      if (state.speechText && state.visible) {
-        const px = (state.x - 0.5) * cw;
-        const py = Math.max(ch * 1.6, (state.y - 1.55) * ch);
-        ctx.font = `800 ${Math.max(12, Math.floor(ch * 0.52))}px sans-serif`;
-        const metrics = ctx.measureText(state.speechText);
-        const bw = Math.max(64, metrics.width + 22);
-        const bh = Math.max(28, ch * 0.95);
-        const bx = Math.min(w - bw - 8, Math.max(8, px - bw / 2));
-        const by = Math.max(8, py - bh / 2);
-
-        ctx.fillStyle = '#ffffff';
-        ctx.strokeStyle = state.speechType === 'think' ? '#9333ea' : '#2563eb';
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        ctx.roundRect(bx, by, bw, bh, 12);
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.fillStyle = '#0f172a';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(state.speechText, bx + bw / 2, by + bh / 2);
-      }
+      i++;
+      continue;
     }
 
-    function handleCanvasClick(ev) {
-      const canvas = document.getElementById('stage-canvas');
-      const rect = canvas.getBoundingClientRect();
-      const clickCol = Math.floor(((ev.clientX - rect.left) / rect.width) * COLS) + 1;
-      const clickRow = Math.floor(((ev.clientY - rect.top) / rect.height) * ROWS) + 1;
-      if (Math.abs(clickCol - state.x) <= 1 && Math.abs(clickRow - state.y) <= 1) {
-        runProgram('tap');
+    await executeSingleBlock(blk, token);
+    if (domBlk) domBlk.classList.remove('running');
+    i++;
+  }
+}
+
+async function executeSingleBlock(blk, token) {
+  const stepDelay = state.speedMs;
+
+  switch (blk.type) {
+    case 'right': {
+      const steps = parseInt(blk.val, 10) || 1;
+      for (let s = 0; s < steps; s++) {
+        if (token !== state.runToken) return;
+        const oldX = state.x, oldY = state.y;
+        state.x = Math.min(19, state.x + 1);
+        if (state.penDown) drawPenLine(oldX, oldY, state.x, state.y);
+        updateStageVisuals();
+        await sleep(stepDelay);
       }
+      break;
     }
-
-    /* =========================================================================
-       7. INTÉRPRETE DE EJECUCIÓN DE BLOQUES
-       ========================================================================= */
-    function sleep(ms) {
-      return new Promise(res => setTimeout(res, ms));
+    case 'left': {
+      const steps = parseInt(blk.val, 10) || 1;
+      for (let s = 0; s < steps; s++) {
+        if (token !== state.runToken) return;
+        const oldX = state.x, oldY = state.y;
+        state.x = Math.max(1, state.x - 1);
+        if (state.penDown) drawPenLine(oldX, oldY, state.x, state.y);
+        updateStageVisuals();
+        await sleep(stepDelay);
+      }
+      break;
     }
-
-    function stopExecution() {
-      state.runToken++;
-      state.isRunning = false;
-      renderWorkspace(null);
+    case 'up': {
+      const steps = parseInt(blk.val, 10) || 1;
+      for (let s = 0; s < steps; s++) {
+        if (token !== state.runToken) return;
+        const oldX = state.x, oldY = state.y;
+        state.y = Math.max(1, state.y - 1);
+        if (state.penDown) drawPenLine(oldX, oldY, state.x, state.y);
+        updateStageVisuals();
+        await sleep(stepDelay);
+      }
+      break;
     }
-
-    function resetSpriteOnly() {
-      state.x = state.startX;
-      state.y = state.startY;
+    case 'down': {
+      const steps = parseInt(blk.val, 10) || 1;
+      for (let s = 0; s < steps; s++) {
+        if (token !== state.runToken) return;
+        const oldX = state.x, oldY = state.y;
+        state.y = Math.min(14, state.y + 1);
+        if (state.penDown) drawPenLine(oldX, oldY, state.x, state.y);
+        updateStageVisuals();
+        await sleep(stepDelay);
+      }
+      break;
+    }
+    case 'turnRight': {
+      const steps = parseInt(blk.val, 10) || 1;
+      state.angle += steps * 15;
+      updateStageVisuals();
+      await sleep(stepDelay);
+      break;
+    }
+    case 'turnLeft': {
+      const steps = parseInt(blk.val, 10) || 1;
+      state.angle -= steps * 15;
+      updateStageVisuals();
+      await sleep(stepDelay);
+      break;
+    }
+    case 'jump': {
+      const h = parseInt(blk.val, 10) || 2;
+      const origY = state.y;
+      state.y = Math.max(1, origY - h);
+      playFx('jump');
+      updateStageVisuals();
+      await sleep(stepDelay);
+      state.y = origY;
+      updateStageVisuals();
+      await sleep(stepDelay);
+      break;
+    }
+    case 'center': {
+      state.x = 10;
+      state.y = 7;
       state.angle = 0;
+      updateStageVisuals();
+      await sleep(stepDelay);
+      break;
+    }
+    case 'random': {
+      state.x = Math.floor(Math.random() * 17) + 2;
+      state.y = Math.floor(Math.random() * 12) + 2;
+      updateStageVisuals();
+      await sleep(stepDelay);
+      break;
+    }
+    case 'say': {
+      state.stats.usedSay = true;
+      showBubble(blk.val, false);
+      await sleep(1100);
+      hideBubble();
+      break;
+    }
+    case 'think': {
+      showBubble(blk.val, true);
+      await sleep(1100);
+      hideBubble();
+      break;
+    }
+    case 'grow': {
+      state.stats.usedGrow = true;
+      const inc = (parseInt(blk.val, 10) || 1) * 0.2;
+      state.scale = Math.min(2.4, state.scale + inc);
+      updateStageVisuals();
+      await sleep(stepDelay);
+      break;
+    }
+    case 'shrink': {
+      const dec = (parseInt(blk.val, 10) || 1) * 0.15;
+      state.scale = Math.max(0.4, state.scale - dec);
+      updateStageVisuals();
+      await sleep(stepDelay);
+      break;
+    }
+    case 'resetSize': {
+      state.stats.usedResetSize = true;
       state.scale = 1;
+      updateStageVisuals();
+      await sleep(stepDelay);
+      break;
+    }
+    case 'color': {
+      state.hue = (state.hue + (parseInt(blk.val, 10) || 60)) % 360;
+      updateStageVisuals();
+      await sleep(stepDelay);
+      break;
+    }
+    case 'show': {
       state.visible = true;
-      state.hueShift = 0;
-      state.speechText = '';
+      updateStageVisuals();
+      await sleep(stepDelay);
+      break;
+    }
+    case 'hide': {
+      state.visible = false;
+      updateStageVisuals();
+      await sleep(stepDelay);
+      break;
+    }
+    case 'pop':
+    case 'jumpSound':
+    case 'petSound':
+    case 'laser':
+    case 'win': {
+      playFx(blk.type);
+      await sleep(350);
+      break;
+    }
+    case 'note': {
+      state.stats.notesPlayed++;
+      playMusicalNote(blk.val);
+      await sleep(380);
+      break;
+    }
+    case 'wait': {
+      const secs = parseInt(blk.val, 10) || 1;
+      await sleep(secs * 1000);
+      break;
+    }
+    case 'speed': {
+      if (blk.val === 'Lento') state.speedMs = 550;
+      else if (blk.val === 'Rápido') state.speedMs = 130;
+      else state.speedMs = 320;
+      break;
+    }
+    case 'send': {
+      state.stats.sentSignal = true;
+      triggerSignalScripts(blk.val, token);
+      await sleep(150);
+      break;
+    }
+    case 'penDown': {
+      state.penDown = true;
+      break;
+    }
+    case 'penUp': {
       state.penDown = false;
-      updateCoordsDisplay();
-      drawStage();
+      break;
     }
-
-    function clearPenCanvas() {
-      state.penStrokes = [];
-      drawStage();
+    case 'penColor': {
+      state.penColor = blk.val;
+      break;
     }
-
-    function resetStageAndPen() {
-      stopExecution();
-      clearPenCanvas();
-      resetSpriteOnly();
-      AudioEngine.playEffect('click');
+    case 'penClear': {
+      clearPen();
+      break;
     }
+  }
+}
 
-    async function runProgram(triggerType = 'flag', channelFilter = null) {
-      stopExecution();
-      const myToken = state.runToken;
+function showBubble(text, isThought) {
+  const b = document.getElementById('speechBubble');
+  b.textContent = text;
+  b.classList.toggle('thought', !!isThought);
+  b.style.display = 'block';
+}
+function hideBubble() {
+  document.getElementById('speechBubble').style.display = 'none';
+}
 
-      const startMap = {
-        flag: 'start_flag',
-        tap: 'start_tap',
-        msg: 'start_msg'
-      };
-      const targetStart = startMap[triggerType];
+/* ================= MISIONES ================= */
+function renderMissionsList() {
+  document.getElementById('missionCounter').textContent = `${state.completedMissions.length}/${MISSIONS.length}`;
+  const list = document.getElementById('missionsList');
+  list.innerHTML = MISSIONS.map(m => {
+    const done = state.completedMissions.includes(m.id);
+    return `
+      <div class="mission-item ${done ? 'completed' : ''}" onclick="startMission(${m.id})">
+        <div>
+          <div style="font-weight:900; font-size:0.95rem; color:#1e293b;">${done ? '🏅 ' : '🎯 '}${m.title}</div>
+          <div style="font-size:0.84rem; color:#475569; margin-top:4px; line-height:1.35;">${m.desc}</div>
+          <div style="font-size:0.78rem; font-weight:800; color:#b45309; margin-top:5px;">💡 Pista: ${m.hint}</div>
+        </div>
+        <button class="btn ${done ? 'btn-flag' : 'btn-mission'}" style="flex-shrink:0;">${done ? 'Repetir' : 'Jugar'}</button>
+      </div>
+    `;
+  }).join('');
+}
 
-      // Encontrar índices de inicio que coincidan
-      const startIndices = [];
-      state.program.forEach((b, idx) => {
-        if (b.type === targetStart) {
-          if (triggerType !== 'msg' || b.value === channelFilter) {
-            startIndices.push(idx);
-          }
-        }
-      });
+function startMission(id) {
+  const m = MISSIONS.find(x => x.id === id);
+  if (!m) return;
+  state.activeMissionId = id;
+  resetStage();
+  closeModal('missionsModal');
 
-      if (startIndices.length === 0) {
-        if (triggerType === 'flag') {
-          showToast('Agrega un bloque amarillo "Bandera" al inicio para ejecutar 🚩');
-        }
-        return;
-      }
+  const banner = document.getElementById('missionBanner');
+  banner.classList.add('active');
+  document.getElementById('missionBannerText').innerHTML = `<strong>${m.title}:</strong> ${m.desc} <span class="mission-hint-chip">💡 ${m.hint}</span>`;
 
-      if (triggerType === 'flag') {
-        clearPenCanvas();
-        resetSpriteOnly();
-        state.didSay = false;
-        state.didJump = false;
-        state.usedRepeat = false;
-        state.notesPlayed = 0;
-        state.didTurn = false;
-        state.didColor = false;
-      }
+  const star = document.getElementById('targetStar');
+  if (m.target) {
+    star.style.left = (m.target.x / 20) * 100 + '%';
+    star.style.top = (m.target.y / 15) * 100 + '%';
+    star.style.display = 'block';
+  } else {
+    star.style.display = 'none';
+  }
+}
 
-      state.isRunning = true;
+function clearMission() {
+  state.activeMissionId = null;
+  document.getElementById('missionBanner').classList.remove('active');
+  document.getElementById('targetStar').style.display = 'none';
+}
 
-      for (const sIdx of startIndices) {
-        if (state.runToken !== myToken) return;
-        await executeSequenceFrom(sIdx + 1, myToken);
-      }
+function checkMissionCompletion(silent = false) {
+  if (!state.activeMissionId) return;
+  const m = MISSIONS.find(x => x.id === state.activeMissionId);
+  if (!m) return;
 
-      if (state.runToken === myToken) {
-        state.isRunning = false;
-        renderWorkspace(null);
-        if (state.activeMission) {
-          checkMissionProgress();
-        }
-      }
+  const evalState = {
+    x: state.x,
+    y: state.y,
+    ...state.stats
+  };
+
+  if (m.check(evalState)) {
+    if (!state.completedMissions.includes(m.id)) {
+      state.completedMissions.push(m.id);
     }
+    playFx('win');
+    renderMissionsList();
+    autoSaveCurrentStudent();
+    showToast(`🎉 ¡Felicidades! Completaste la ${m.title}`);
+  } else if (!silent) {
+    showToast('🤔 Aún falta un paso para completar la misión. ¡Revisa la pista!');
+  }
+}
 
-    async function executeSequenceFrom(startIdx, token) {
-      let i = startIdx;
-      const loopStack = [];
+/* ================= GUARDADO POR CÓDIGO DE 5 LETRAS ================= */
+function getStudentsDB() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+  } catch (e) {
+    return {};
+  }
+}
 
-      while (i < state.program.length) {
-        if (state.runToken !== token) return;
-        const blk = state.program[i];
+function saveStudentsDB(db) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+}
 
-        // Si encuentra otro bloque de inicio distinto, termina este hilo
-        if (blk.type === 'start_flag' || blk.type === 'start_tap' || blk.type === 'start_msg') {
-          break;
-        }
-
-        renderWorkspace(blk.uid);
-
-        if (blk.type === 'repeat_start') {
-          state.usedRepeat = true;
-          const count = Math.max(1, Number(blk.value) || 2);
-          loopStack.push({ startIndex: i, remaining: count - 1 });
-          i++;
-          continue;
-        }
-
-        if (blk.type === 'repeat_end') {
-          if (loopStack.length > 0) {
-            const top = loopStack[loopStack.length - 1];
-            if (top.remaining > 0) {
-              top.remaining--;
-              i = top.startIndex + 1;
-              continue;
-            } else {
-              loopStack.pop();
-            }
-          }
-          i++;
-          continue;
-        }
-
-        await executeSingleBlock(blk, token);
-        i++;
-      }
+function generateUniqueCode(db) {
+  const chars = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+  let code = '';
+  do {
+    code = '';
+    for (let i = 0; i < 5; i++) {
+      code += chars[Math.floor(Math.random() * chars.length)];
     }
-
-    async function executeSingleBlock(blk, token) {
-      const val = blk.value;
-      const stepWait = Math.max(120, Math.floor(state.speedDelay * 0.65));
-
-      const moveGrid = async (dx, dy, steps) => {
-        const n = Math.max(1, Number(steps) || 1);
-        for (let s = 0; s < n; s++) {
-          if (state.runToken !== token) return;
-          const prevX = state.x;
-          const prevY = state.y;
-          state.x = Math.max(1, Math.min(COLS, state.x + dx));
-          state.y = Math.max(1, Math.min(ROWS, state.y + dy));
-          if (state.penDown && (prevX !== state.x || prevY !== state.y)) {
-            state.penStrokes.push({ x1: prevX, y1: prevY, x2: state.x, y2: state.y, color: state.penColor });
-          }
-          updateCoordsDisplay();
-          drawStage();
-          await sleep(stepWait);
-        }
-      };
-
-      switch (blk.type) {
-        case 'move_right': await moveGrid(1, 0, val); break;
-        case 'move_left':  await moveGrid(-1, 0, val); break;
-        case 'move_up':    await moveGrid(0, -1, val); break;
-        case 'move_down':  await moveGrid(0, 1, val); break;
-
-        case 'turn_right':
-          state.didTurn = true;
-          state.angle = (state.angle + (Number(val) || 90)) % 360;
-          drawStage();
-          await sleep(stepWait);
-          break;
-
-        case 'turn_left':
-          state.didTurn = true;
-          state.angle = (state.angle - (Number(val) || 90) + 360) % 360;
-          drawStage();
-          await sleep(stepWait);
-          break;
-
-        case 'jump': {
-          state.didJump = true;
-          AudioEngine.playEffect('jump');
-          const h = Math.max(1, Number(val) || 2);
-          const origY = state.y;
-          state.y = Math.max(1, origY - h);
-          updateCoordsDisplay();
-          drawStage();
-          await sleep(stepWait);
-          state.y = origY;
-          updateCoordsDisplay();
-          drawStage();
-          await sleep(stepWait);
-          break;
-        }
-
-        case 'go_center':
-          state.x = 10;
-          state.y = 8;
-          updateCoordsDisplay();
-          drawStage();
-          await sleep(stepWait);
-          break;
-
-        case 'go_random':
-          state.x = Math.floor(Math.random() * COLS) + 1;
-          state.y = Math.floor(Math.random() * ROWS) + 1;
-          updateCoordsDisplay();
-          drawStage();
-          await sleep(stepWait);
-          break;
-
-        case 'say':
-          state.didSay = true;
-          state.speechType = 'say';
-          state.speechText = String(val || '¡Hola!');
-          drawStage();
-          await sleep(Math.max(650, state.speedDelay * 2));
-          state.speechText = '';
-          drawStage();
-          break;
-
-        case 'think':
-          state.speechType = 'think';
-          state.speechText = String(val || 'Hmm...');
-          drawStage();
-          await sleep(Math.max(650, state.speedDelay * 2));
-          state.speechText = '';
-          drawStage();
-          break;
-
-        case 'grow':
-          state.scale = Math.min(2.2, state.scale + 0.15 * (Number(val) || 1));
-          drawStage();
-          await sleep(stepWait);
-          break;
-
-        case 'shrink':
-          state.scale = Math.max(0.45, state.scale - 0.15 * (Number(val) || 1));
-          drawStage();
-          await sleep(stepWait);
-          break;
-
-        case 'reset_size':
-          state.scale = 1;
-          drawStage();
-          await sleep(stepWait);
-          break;
-
-        case 'color_shift':
-          state.didColor = true;
-          state.hueShift = (state.hueShift + 65) % 360;
-          drawStage();
-          await sleep(stepWait);
-          break;
-
-        case 'show_sprite':
-          state.visible = true;
-          drawStage();
-          await sleep(stepWait);
-          break;
-
-        case 'hide_sprite':
-          state.visible = false;
-          drawStage();
-          await sleep(stepWait);
-          break;
-
-        case 'sound_pop':   AudioEngine.playEffect('pop'); await sleep(stepWait); break;
-        case 'sound_jump':  AudioEngine.playEffect('jump'); await sleep(stepWait); break;
-        case 'sound_pet':   AudioEngine.playEffect('pet'); await sleep(stepWait); break;
-        case 'sound_laser': AudioEngine.playEffect('laser'); await sleep(stepWait); break;
-        case 'sound_win':   AudioEngine.playEffect('win'); await sleep(stepWait); break;
-
-        case 'sound_note':
-          state.notesPlayed++;
-          AudioEngine.playNote(val || 'Do');
-          await sleep(stepWait);
-          break;
-
-        case 'wait_sec':
-          await sleep(Math.max(200, (Number(val) || 1) * 700));
-          break;
-
-        case 'speed_set':
-          if (val === 'Lento') state.speedDelay = 520;
-          else if (val === 'Rápido') state.speedDelay = 150;
-          else state.speedDelay = 320;
-          break;
-
-        case 'send_msg':
-          await runProgram('msg', val || 'Rojo');
-          break;
-
-        case 'pen_down':
-          state.penDown = true;
-          break;
-
-        case 'pen_up':
-          state.penDown = false;
-          break;
-
-        case 'pen_color':
-          state.penColor = PEN_COLOR_MAP[val] || '#ef4444';
-          break;
-
-        case 'pen_clear':
-          clearPenCanvas();
-          break;
-      }
-    }
-
-    /* =========================================================================
-       8. MISIONES EDUCATIVAS
-       ========================================================================= */
-    function updateMissionsBadge() {
-      const badge = document.getElementById('missions-badge');
-      if (badge) badge.textContent = `${state.completedMissions.length}/${MISSIONS.length}`;
-    }
-
-    function openMissionsModal() {
-      AudioEngine.playEffect('click');
-      document.getElementById('missions-progress-summary').textContent =
-        `Has ganado ${state.completedMissions.length} de ${MISSIONS.length} medallas doradas`;
-      const list = document.getElementById('missions-list');
-      list.innerHTML = MISSIONS.map(m => {
-        const done = state.completedMissions.includes(m.id);
-        return `
-          <div style="background:${done ? '#ecfdf5' : '#fffbeb'};border:2px solid ${done ? '#34d399' : '#fcd34d'};border-radius:16px;padding:12px;display:flex;justify-content:space-between;align-items:center;gap:12px;">
-            <div>
-              <div style="font-weight:900;color:${done ? '#065f46' : '#78350f'};font-size:0.95rem;">${done ? '🏅 ' : ''}${m.title}</div>
-              <div style="font-size:0.82rem;color:${done ? '#047857' : '#92400e'};margin-top:2px;">${m.desc}</div>
-            </div>
-            <button onclick="startMission(${m.id})" style="background:${done ? '#10b981' : '#f59e0b'};color:#ffffff;border:none;font-weight:800;padding:8px 14px;border-radius:12px;cursor:pointer;flex-shrink:0;">
-              ${done ? 'Repetir' : '¡Jugar!'}
-            </button>
-          </div>
-        `;
-      }).join('');
-      document.getElementById('missions-modal').classList.remove('hidden');
-    }
-
-    function closeMissionsModal() {
-      document.getElementById('missions-modal').classList.add('hidden');
-    }
-
-    function startMission(id) {
-      const m = MISSIONS.find(item => item.id === id);
-      if (!m) return;
-      stopExecution();
-      closeMissionsModal();
-      state.activeMission = m;
-      state.bgId = m.setup.bgId;
-      state.startX = m.setup.startX;
-      state.startY = m.setup.startY;
-      renderBgSelector();
-      clearPenCanvas();
-      resetSpriteOnly();
-
-      document.getElementById('banner-title').textContent = m.title;
-      document.getElementById('banner-desc').textContent = m.desc;
-      document.getElementById('mission-banner').classList.remove('hidden');
-      AudioEngine.playEffect('pop');
-    }
-
-    function exitMission() {
-      state.activeMission = null;
-      document.getElementById('mission-banner').classList.add('hidden');
-      drawStage();
-    }
-
-    function checkMissionProgress() {
-      const m = state.activeMission;
-      if (!m) return;
-      if (m.check(state)) {
-        AudioEngine.playEffect('win');
-        if (!state.completedMissions.includes(m.id)) {
-          state.completedMissions.push(m.id);
-          updateMissionsBadge();
-        }
-        saveProgressNow(false);
-        document.getElementById('win-desc').textContent =
-          `¡Excelente trabajo! Superaste "${m.title}" y tu medalla quedó guardada.`;
-        document.getElementById('win-modal').classList.remove('hidden');
-      } else {
-        showToast('¡Casi! Revisa las instrucciones de la misión y vuelve a intentar 🎯');
-      }
-    }
-
-    function closeWinModal() {
-      document.getElementById('win-modal').classList.add('hidden');
-    }
-
-    function goNextMission() {
-      closeWinModal();
-      if (!state.activeMission) return;
-      const nextId = state.activeMission.id < MISSIONS.length ? state.activeMission.id + 1 : 1;
-      startMission(nextId);
-    }
-
-    /* =========================================================================
-       9. GUARDADO Y RECUPERACIÓN POR CÓDIGO DE 5 LETRAS (3A, 3B, 3C)
-       ========================================================================= */
-    function getStudentsDB() {
-      try {
-        const raw = localStorage.getItem(STUDENTS_DB_KEY);
-        return raw ? JSON.parse(raw) : {};
-      } catch (e) {
-        return {};
-      }
-    }
-
-    function saveStudentsDB(db) {
-      try {
-        localStorage.setItem(STUDENTS_DB_KEY, JSON.stringify(db));
-      } catch (e) {}
-    }
-
-    function generateUnique5LetterCode() {
-      const chars = 'ABCDEFGHJKMNPRSTUVWXYZ';
-      const db = getStudentsDB();
-      let code = '';
-      let tries = 0;
-      do {
-        code = '';
-        for (let i = 0; i < 5; i++) {
-          code += chars.charAt(Math.floor(Math.random() * chars.length));
-        }
-        tries++;
-      } while (db[code] && tries < 500);
-      return code;
-    }
-
-    function buildProgressPayload() {
-      return {
-        updatedAt: new Date().toISOString(),
-        spriteId: state.spriteId,
-        bgId: state.bgId,
-        showGrid: state.showGrid,
-        program: state.program,
-        nextUid: state.nextUid,
-        completedMissions: state.completedMissions,
-        musicStyle: BgMusicEngine.style
-      };
-    }
-
-    function applyProgressPayload(data) {
-      if (!data) return;
-      if (data.spriteId && SPRITES.some(s => s.id === data.spriteId)) state.spriteId = data.spriteId;
-      if (data.bgId && BACKGROUNDS.some(b => b.id === data.bgId)) state.bgId = data.bgId;
-      if (typeof data.showGrid === 'boolean') {
-        state.showGrid = data.showGrid;
-        document.getElementById('grid-text').textContent = `Cuadrícula: ${state.showGrid ? 'SÍ' : 'NO'}`;
-      }
-      if (Array.isArray(data.program)) {
-        state.program = data.program.filter(b => b && BLOCK_DEFS[b.type]);
-      }
-      if (typeof data.nextUid === 'number') state.nextUid = data.nextUid;
-      if (Array.isArray(data.completedMissions)) {
-        state.completedMissions = data.completedMissions.filter(id => MISSIONS.some(m => m.id === id));
-      }
-      if (data.musicStyle && BgMusicEngine.melodies[data.musicStyle]) {
-        BgMusicEngine.style = data.musicStyle;
-      }
-    }
-
-    function updateStudentPillUI() {
-      const txt = document.getElementById('student-pill-text');
-      if (!txt) return;
-      if (state.currentStudent) {
-        txt.textContent = `${state.currentStudent.name} (${state.currentStudent.group}) • ${state.currentStudent.code}`;
-      } else {
-        txt.textContent = 'Invitado (Sin código)';
-      }
-    }
-
-    function saveProgressNow(notify = false) {
-      if (!state.currentStudent) return;
-      const db = getStudentsDB();
-      db[state.currentStudent.code] = {
-        code: state.currentStudent.code,
-        name: state.currentStudent.name,
-        group: state.currentStudent.group,
-        progress: buildProgressPayload()
-      };
-      saveStudentsDB(db);
-      try {
-        localStorage.setItem(ACTIVE_CODE_KEY, state.currentStudent.code);
-      } catch (e) {}
-      if (notify) {
-        AudioEngine.playEffect('win');
-        showToast(`¡Progreso guardado (${state.currentStudent.code})! ⭐`);
-      }
-    }
-
-    function handleSaveButtonClick() {
-      AudioEngine.playEffect('click');
-      const modal = document.getElementById('save-code-modal');
-      const stepReg = document.getElementById('save-step-register');
-      const stepConf = document.getElementById('save-step-confirmed');
-
-      if (!state.currentStudent) {
-        document.getElementById('save-modal-title').textContent = '⭐ Guardar mi Progreso';
-        document.getElementById('save-modal-subtitle').textContent = 'Escribe tu nombre y grupo para crear tu código de 5 letras';
-        document.getElementById('reg-student-name').value = '';
-        document.getElementById('reg-error-msg').classList.add('hidden');
-        selectRegGroup(state.selectedRegGroup || '3A');
-        stepReg.classList.remove('hidden');
-        stepConf.classList.add('hidden');
-        modal.classList.remove('hidden');
-        setTimeout(() => document.getElementById('reg-student-name').focus(), 60);
-      } else {
-        saveProgressNow(false);
-        AudioEngine.playEffect('win');
-        document.getElementById('save-modal-title').textContent = '✅ ¡Progreso Guardado!';
-        document.getElementById('save-modal-subtitle').textContent = 'Tu avance quedó guardado en esta computadora';
-        document.getElementById('saved-student-summary').textContent =
-          `${state.currentStudent.name} • Grupo ${state.currentStudent.group}`;
-        document.getElementById('saved-medals-summary').textContent =
-          `Medallas ganadas: ${state.completedMissions.length}/6 • ${state.program.length} bloques`;
-        document.getElementById('generated-code-display').textContent = state.currentStudent.code;
-        stepReg.classList.add('hidden');
-        stepConf.classList.remove('hidden');
-        modal.classList.remove('hidden');
-      }
-    }
-
-    function selectRegGroup(grp) {
-      state.selectedRegGroup = grp;
-      document.querySelectorAll('.group-btn').forEach(b => {
-        b.classList.toggle('active', b.dataset.group === grp);
-      });
-    }
-
-    function registerAndGenerateCode() {
-      const inp = document.getElementById('reg-student-name');
-      const name = (inp.value || '').trim();
-      const err = document.getElementById('reg-error-msg');
-      if (name.length < 2) {
-        err.classList.remove('hidden');
-        inp.focus();
-        return;
-      }
-      err.classList.add('hidden');
-
-      const code = generateUnique5LetterCode();
-      state.currentStudent = {
-        code,
-        name,
-        group: state.selectedRegGroup || '3A'
-      };
-      saveProgressNow(false);
-      updateStudentPillUI();
-      AudioEngine.playEffect('win');
-
-      document.getElementById('save-modal-title').textContent = '🎉 ¡Código Generado y Guardado!';
-      document.getElementById('save-modal-subtitle').textContent = 'Anota estas 5 letras para tus próximas clases';
-      document.getElementById('saved-student-summary').textContent = `${name} • Grupo ${state.currentStudent.group}`;
-      document.getElementById('saved-medals-summary').textContent =
-        `Medallas ganadas: ${state.completedMissions.length}/6 • ${state.program.length} bloques`;
-      document.getElementById('generated-code-display').textContent = code;
-
-      document.getElementById('save-step-register').classList.add('hidden');
-      document.getElementById('save-step-confirmed').classList.remove('hidden');
-    }
-
-    function closeSaveCodeModal() {
-      document.getElementById('save-code-modal').classList.add('hidden');
-    }
-
-    function copyRecoveryCode() {
-      const code = document.getElementById('generated-code-display').textContent.trim();
-      try {
-        const tmp = document.createElement('input');
-        tmp.value = code;
-        document.body.appendChild(tmp);
-        tmp.select();
-        document.execCommand('copy');
-        document.body.removeChild(tmp);
-        showToast(`¡Código ${code} copiado! 📋`);
-      } catch (e) {
-        showToast(`Tu código es: ${code}`);
-      }
-    }
-
-    function loadLastActiveStudent() {
-      try {
-        const lastCode = localStorage.getItem(ACTIVE_CODE_KEY);
-        if (!lastCode) return null;
-        const db = getStudentsDB();
-        const rec = db[lastCode];
-        if (!rec || !rec.progress) return null;
-        state.currentStudent = { code: rec.code, name: rec.name, group: rec.group };
-        applyProgressPayload(rec.progress);
-        return state.currentStudent;
-      } catch (e) {
-        return null;
-      }
-    }
-
-    function openLoadStudentModal() {
-      AudioEngine.playEffect('click');
-      document.getElementById('recover-code-input').value = '';
-      document.getElementById('recover-error-msg').classList.add('hidden');
-      renderSavedStudentsList();
-      document.getElementById('load-student-modal').classList.remove('hidden');
-    }
-
-    function closeLoadStudentModal() {
-      document.getElementById('load-student-modal').classList.add('hidden');
-    }
-
-    function setStudentFilter(grp) {
-      state.studentListFilter = grp;
-      document.querySelectorAll('.filter-grp-btn').forEach(btn => {
-        const act = btn.dataset.f === grp;
-        btn.style.background = act ? '#4f46e5' : '#e2e8f0';
-        btn.style.color = act ? '#ffffff' : '#334155';
-      });
-      renderSavedStudentsList();
-    }
-
-    function renderSavedStudentsList() {
-      const box = document.getElementById('saved-students-list');
-      const db = getStudentsDB();
-      let list = Object.values(db);
-      if (state.studentListFilter !== 'ALL') {
-        list = list.filter(s => s.group === state.studentListFilter);
-      }
-      list.sort((a, b) => (b.progress?.updatedAt || '').localeCompare(a.progress?.updatedAt || ''));
-
-      if (list.length === 0) {
-        box.innerHTML = `<div style="text-align:center;padding:14px;color:#64748b;font-size:0.82rem;background:#f8fafc;border-radius:12px;">
-          Aún no hay alumnos guardados ${state.studentListFilter !== 'ALL' ? 'en ' + state.studentListFilter : 'en esta computadora'}.
-        </div>`;
-        return;
-      }
-
-      box.innerHTML = list.map(st => {
-        const medals = Array.isArray(st.progress?.completedMissions) ? st.progress.completedMissions.length : 0;
-        const isCurrent = state.currentStudent && state.currentStudent.code === st.code;
-        return `
-          <div onclick="activateStudentByCode('${st.code}')" style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-radius:12px;border:2px solid ${isCurrent ? '#4f46e5' : '#e2e8f0'};background:${isCurrent ? '#eef2ff' : '#ffffff'};">
-            <div>
-              <div style="font-weight:800;color:#1e293b;font-size:0.9rem;">${st.name} <span style="background:#dbeafe;color:#1e40af;padding:1px 7px;border-radius:8px;font-size:0.75rem;">${st.group}</span></div>
-              <div style="font-size:0.76rem;color:#64748b;">🏅 ${medals}/6 misiones completadas</div>
-            </div>
-            <div style="font-family:'Courier New',monospace;font-weight:900;font-size:1.05rem;letter-spacing:0.12em;background:#fef08a;color:#713f12;padding:4px 10px;border-radius:10px;border:1.5px solid #eab308;">
-              ${st.code}
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function recoverByCode() {
-      const inp = document.getElementById('recover-code-input');
-      const code = (inp.value || '').trim().toUpperCase();
-      const err = document.getElementById('recover-error-msg');
-      if (code.length !== 5 || !activateStudentByCode(code)) {
-        err.classList.remove('hidden');
-        inp.focus();
-        return;
-      }
-      err.classList.add('hidden');
-    }
-
-    function activateStudentByCode(code) {
-      const db = getStudentsDB();
-      const rec = db[code];
-      if (!rec || !rec.progress) return false;
-
-      stopExecution();
-      clearPenCanvas();
-      exitMission();
-
-      state.currentStudent = { code: rec.code, name: rec.name, group: rec.group };
-      applyProgressPayload(rec.progress);
-      try {
-        localStorage.setItem(ACTIVE_CODE_KEY, rec.code);
-      } catch (e) {}
-
-      renderSpriteSelector();
-      renderBgSelector();
-      resetSpriteOnly();
-      renderWorkspace();
-      updateMissionsBadge();
-      updateMusicUI();
-      updateStudentPillUI();
-      closeLoadStudentModal();
-
-      AudioEngine.playEffect('win');
-      showToast(`¡Bienvenido ${rec.name} (${rec.group})! Progreso recuperado 🎉`);
-      return true;
-    }
-
-    function startNewGuestSession() {
-      stopExecution();
-      clearPenCanvas();
-      exitMission();
-      state.currentStudent = null;
-      try {
-        localStorage.removeItem(ACTIVE_CODE_KEY);
-      } catch (e) {}
-
-      state.spriteId = 'cat';
-      state.bgId = 'park';
-      state.showGrid = true;
-      state.completedMissions = [];
-      state.program = [
-        { uid: 1, type: 'start_flag', value: null },
-        { uid: 2, type: 'move_right', value: 3 },
-        { uid: 3, type: 'say', value: '¡Hola!' }
-      ];
-      state.nextUid = 4;
-
-      document.getElementById('grid-text').textContent = 'Cuadrícula: SÍ';
-      renderSpriteSelector();
-      renderBgSelector();
-      resetSpriteOnly();
-      renderWorkspace();
-      updateMissionsBadge();
-      updateStudentPillUI();
-      closeLoadStudentModal();
-
-      AudioEngine.playEffect('pop');
-      showToast('¡Nueva sesión lista! Presiona "⭐ Guardar" al terminar para crear tu código.');
-    }
-
-    /* =========================================================================
-       10. UTILIDADES Y EXPORTACIÓN SEGURA DE ARCHIVO HTML
-       ========================================================================= */
-    let toastTimer = null;
-    function showToast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.classList.remove('hidden');
-      if (toastTimer) clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.add('hidden'), 3400);
-    }
-
-    function downloadOfflineHTML() {
-      try {
-        const serializer = new XMLSerializer();
-        const serialized = serializer.serializeToString(document);
-        const fullHtml = '<!DOCTYPE html>\n' + serialized;
-        const blob = new Blob([fullHtml], { type: 'text/html;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'PequeCode_Jr_3ro_Primaria.html';
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-        showToast('¡Archivo PequeCode_Jr_3ro_Primaria.html descargado completo! 💾');
-      } catch (e) {
-        showToast('No se pudo exportar el archivo en este navegador.');
-      }
-    }
-
-    window.onload = init;
-  </script>
+  } while (db[code]);
+  return code;
+}
+
+function selectGroup(grp, btnEl) {
+  state.selectedGroup = grp;
+  document.querySelectorAll('.group-btn').forEach(b => b.classList.remove('active'));
+  if (btnEl) btnEl.classList.add('active');
+}
+
+function openSaveModal() {
+  if (state.currentStudent) {
+    autoSaveCurrentStudent();
+    document.getElementById('saveNewForm').style.display = 'none';
+    document.getElementById('saveSuccessBox').style.display = 'block';
+    document.getElementById('savedStudentSummary').textContent = `${state.currentStudent.name} (${state.currentStudent.group}) • Misiones: ${state.completedMissions.length}/6`;
+    document.getElementById('generatedCodeDisplay').textContent = state.currentStudent.code;
+  } else {
+    switchToNewStudentForm();
+  }
+  openModal('saveModal');
+}
+
+function switchToNewStudentForm() {
+  document.getElementById('saveNewForm').style.display = 'block';
+  document.getElementById('saveSuccessBox').style.display = 'none';
+  document.getElementById('studentNameInput').value = '';
+}
+
+function registerAndSaveStudent() {
+  const name = document.getElementById('studentNameInput').value.trim();
+  if (!name) {
+    showToast('✏️ Escribe tu nombre antes de guardar');
+    return;
+  }
+  const db = getStudentsDB();
+  const code = generateUniqueCode(db);
+  state.currentStudent = { code, name, group: state.selectedGroup };
+  autoSaveCurrentStudent();
+  updateStudentPill();
+
+  document.getElementById('saveNewForm').style.display = 'none';
+  document.getElementById('saveSuccessBox').style.display = 'block';
+  document.getElementById('savedStudentSummary').textContent = `${name} (${state.selectedGroup}) • Misiones: ${state.completedMissions.length}/6`;
+  document.getElementById('generatedCodeDisplay').textContent = code;
+}
+
+function autoSaveCurrentStudent() {
+  if (!state.currentStudent) return;
+  const db = getStudentsDB();
+  db[state.currentStudent.code] = {
+    code: state.currentStudent.code,
+    name: state.currentStudent.name,
+    group: state.currentStudent.group,
+    charId: state.charId,
+    bgId: state.bgId,
+    gridVisible: state.gridVisible,
+    scripts: state.scripts,
+    completedMissions: state.completedMissions,
+    updatedAt: new Date().toLocaleDateString('es-MX')
+  };
+  saveStudentsDB(db);
+}
+
+function copyStudentCode() {
+  if (!state.currentStudent) return;
+  navigator.clipboard?.writeText(state.currentStudent.code);
+  showToast('📋 Código copiado: ' + state.currentStudent.code);
+}
+
+function updateStudentPill() {
+  const pill = document.getElementById('studentPill');
+  if (state.currentStudent) {
+    pill.textContent = `👤 ${state.currentStudent.name} (${state.currentStudent.group}) • 🔑 ${state.currentStudent.code}`;
+  } else {
+    pill.textContent = '👤 Invitado (Sin código)';
+  }
+}
+
+function openLoadModal() {
+  document.getElementById('loadCodeInput').value = '';
+  renderSavedStudentsList();
+  openModal('loadModal');
+}
+
+function loadByCodeInput() {
+  const code = document.getElementById('loadCodeInput').value.trim().toUpperCase();
+  if (code.length !== 5) {
+    showToast('🔑 Escribe tu código completo de 5 letras');
+    return;
+  }
+  loadStudentByCode(code);
+}
+
+function loadStudentByCode(code) {
+  const db = getStudentsDB();
+  const record = db[code];
+  if (!record) {
+    showToast('❌ No encontramos ese código en esta computadora');
+    return;
+  }
+  state.currentStudent = { code: record.code, name: record.name, group: record.group };
+  state.charId = record.charId || 'cat';
+  state.bgId = record.bgId || 'park';
+  state.gridVisible = record.gridVisible !== false;
+  state.scripts = record.scripts || [[{ type: 'flag', label: 'Bandera', icon: '🚩', cat: 'events', hasVal: false }]];
+  state.completedMissions = record.completedMissions || [];
+  state.activeRowIdx = 0;
+
+  document.getElementById('gridOverlay').classList.toggle('hidden', !state.gridVisible);
+  updateStudentPill();
+  renderPickers();
+  renderScripts();
+  renderMissionsList();
+  resetStage();
+  closeModal('loadModal');
+  showToast(`👋 ¡Hola de nuevo, ${record.name}! (${state.completedMissions.length}/6 misiones)`);
+}
+
+function renderSavedStudentsList() {
+  const db = getStudentsDB();
+  const filter = document.getElementById('groupFilterSelect')?.value || 'ALL';
+  const items = Object.values(db).filter(s => filter === 'ALL' || s.group === filter);
+  const container = document.getElementById('savedStudentsList');
+
+  if (items.length === 0) {
+    container.innerHTML = '<p style="font-size:0.82rem; color:#94a3b8; text-align:center; padding:12px;">Aún no hay alumnos guardados en este filtro.</p>';
+    return;
+  }
+  container.innerHTML = items.map(s => `
+    <div class="student-card-item" onclick="loadStudentByCode('${s.code}')">
+      <div>
+        <div style="font-weight:800; font-size:0.9rem; color:#1e293b;">${s.name} <span style="background:#e0e7ff; color:#3730a3; padding:1px 6px; border-radius:6px; font-size:0.75rem;">${s.group}</span></div>
+        <div style="font-size:0.76rem; color:#64748b;">🏅 ${(s.completedMissions || []).length}/6 misiones • Guardado: ${s.updatedAt || ''}</div>
+      </div>
+      <div style="font-family:monospace; font-weight:900; font-size:1rem; background:#fef08a; padding:4px 8px; border-radius:8px; border:1px dashed #ca8a04;">${s.code}</div>
+    </div>
+  `).join('');
+}
+
+/* ================= AUDIO SINTETIZADO (SIN INTERNET) ================= */
+let audioCtx = null;
+let musicPlaying = false;
+let musicTimer = null;
+let currentMelody = 'alegre';
+let noteStep = 0;
+
+const MELODIES = {
+  alegre: [261.63, 329.63, 392.00, 523.25, 392.00, 329.63, 293.66, 392.00],
+  aventura: [220.00, 261.63, 329.63, 440.00, 392.00, 329.63, 293.66, 329.63],
+  calma: [261.63, 293.66, 329.63, 392.00, 329.63, 293.66, 261.63, 196.00]
+};
+
+function getAudioCtx() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  return audioCtx;
+}
+
+function toggleMusic() {
+  musicPlaying = !musicPlaying;
+  const btn = document.getElementById('musicBtn');
+  if (musicPlaying) {
+    btn.classList.remove('music-off');
+    btn.textContent = '🎵 Música: ON';
+    noteStep = 0;
+    musicTimer = setInterval(() => {
+      const seq = MELODIES[currentMelody] || MELODIES.alegre;
+      playTone(seq[noteStep % seq.length], 0.22, 'sine', 0.04);
+      noteStep++;
+    }, 420);
+  } else {
+    btn.classList.add('music-off');
+    btn.textContent = '🎵 Música: OFF';
+    clearInterval(musicTimer);
+  }
+}
+
+function changeMelody(val) {
+  currentMelody = val;
+  noteStep = 0;
+}
+
+function playTone(freq, dur = 0.25, type = 'triangle', vol = 0.14) {
+  try {
+    const ctx = getAudioCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, ctx.currentTime);
+    gain.gain.setValueAtTime(vol, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + dur);
+  } catch (e) {}
+}
+
+function playMusicalNote(name) {
+  const map = { Do: 261.63, Re: 293.66, Mi: 329.63, Fa: 349.23, Sol: 392.00, La: 440.00, Si: 493.88 };
+  playTone(map[name] || 261.63, 0.35, 'triangle', 0.18);
+}
+
+function playFx(type) {
+  if (type === 'pop') playTone(520, 0.12, 'sine', 0.18);
+  else if (type === 'jump' || type === 'jumpSound') {
+    playTone(300, 0.12, 'sine', 0.16);
+    setTimeout(() => playTone(540, 0.16, 'sine', 0.16), 90);
+  } else if (type === 'petSound') {
+    playTone(440, 0.14, 'triangle', 0.16);
+    setTimeout(() => playTone(350, 0.18, 'triangle', 0.16), 110);
+  } else if (type === 'laser') {
+    playTone(880, 0.18, 'sawtooth', 0.1);
+  } else if (type === 'win') {
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+      setTimeout(() => playTone(f, 0.22, 'triangle', 0.16), idx * 110);
+    });
+  }
+}
+
+/* ================= MODALES Y DESCARGA ================= */
+function openModal(id) {
+  document.getElementById(id).classList.add('open');
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+function downloadHtmlApp() {
+  const serializer = new XMLSerializer();
+  const docStr = '<!DOCTYPE html>\n' + serializer.serializeToString(document.documentElement);
+  const blob = new Blob([docStr], { type: 'text/html;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'PequeCode_Jr_3ro_Primaria.html';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+</script>
 </body>
 </html>
